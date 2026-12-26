@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      window["__codeletBootstrap__"] = JSON.parse(
+        '{"A":"A","B":"20260910-01-41a442a","C":{"Abril Fatface":"YACgEZbkUVE,0","Alfa Slab One":"YACgEYS9sJU,0","Anton":"YACgEcYqQ-A,0","Archivo":"YAHO2-t-jNE,0","Arial":"YAGyDvJ_4Ts,0","Bebas Neue":"YACgESME5ew,0","Bricolage Grotesque":"YAFyMcdwzpc,0","Canva Sans":"YAFLd8sKbwc,2","Caveat":"YALBs2ploWQ,0","Comic Sans MS":"YAHO2VMiyZo,0","Cormorant Garamond":"YAFdJhX-538,0","Courier New":"YAGzXiGs0_8,0","DM Sans":"YAD1aU3sLnI,0","DM Serif Display":"YAD1aYG82rc,0","Forum":"YACgEcnnqB4,0","Fraunces":"YAEul-FRQw4,0","Georgia":"YAGzXkO0pEM,0","Helvetica Neue":"YAFcf6CtJfI,0","Impact":"YAFcfnjI7Vk,0","Inter":"YAFdJvSyp_k,3","Iowan Old Style":"YAGNIFa8j9o,0","Jacques Francois":"YAHO2a5g66Q,0","JetBrains Mono":"YAFdJksXcAk,0","Libre Baskerville":"YACgEUFdPdA,0","Manrope":"YAHO2b2feC4,0","Merriweather":"YACgEXvHxxs,0","Montserrat":"YADLjI9qxTA,0","Nunito":"YACgEX8C5Gg,0","Oleo Script":"YACgEQQ14jI,0","Phantom Sans":"YAHO2E8Pb88,0","Playfair Display":"YACgEYmuCJE,0","Poppins":"YAFdJjbTu24,1","Press Start 2P":"YAFyGr-8pmQ,0","Quicksand":"YADWjpfPmdk,0","Raleway":"YACgEVg3xZg,0","Segoe UI":"YAHNdRD1Klw,0","Source Sans 3":"YAG4lO1Mj10,0","Spectral":"YAHO2rVUHIM,0","Times New Roman":"YAGzXW3gftg,0","Times":"YAGzXW3gftg,0","Ubuntu":"YACgERDU--Q,0","Work Sans":"YAGXhLOKv44,0","Yellowtail":"YACgEYG4kG4,0","ui-monospace":"YADlN8CFZ8Q,0","ui-sans-serif":"YACkoN-xg4g,0"}}',
+      );
+    </script>
+    <script
+      src="/_sdk/c21197326e9a1154.telemetry_sdk.js"
+      integrity="sha512-Aqwl+NmLtKBcMQM4HY+W9lmBHa+zP5MqSEuYfCjkzt4xeOSv2xNz81cCp7JyXBVrY+zojg5o94FHY/R31v2d3Q=="
+    ></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Periodic Table</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <style>
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+      }
+      .mono {
+        font-family: "Noto Sans KR", sans-serif;
+      }
+      .el-cell {
+        width: 58px;
+        height: 62px;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        user-select: none;
+      }
+      .el-cell:hover,
+      .el-cell:focus-visible {
+        transform: scale(1.15);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        z-index: 10;
+      }
+      .el-cell:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 1px;
+      }
+      .el-cell.selected {
+        border-color: #fff;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+      }
+      .el-cell .num {
+        font-size: 8px;
+        position: absolute;
+        top: 3px;
+        left: 5px;
+        opacity: 0.8;
+      }
+      .el-cell .sym {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .el-cell .nm {
+        font-size: 8px;
+        margin-top: 2px;
+        opacity: 0.85;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 52px;
+        text-align: center;
+      }
+      .pt-grid {
+        display: grid;
+        grid-template-columns: repeat(18, 58px);
+        gap: 2px;
+      }
+      .detail-panel {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+          max-height 0.4s ease,
+          opacity 0.3s ease,
+          margin 0.3s ease;
+      }
+      .detail-panel.open {
+        max-height: 500px;
+        opacity: 1;
+        margin-top: 1.5rem;
+      }
+      .cat-alkali {
+        background: #dc2626;
+        color: #fff;
+      }
+      .cat-alkaline {
+        background: #ea580c;
+        color: #fff;
+      }
+      .cat-transition {
+        background: #d97706;
+        color: #fff;
+      }
+      .cat-post-transition {
+        background: #0d9488;
+        color: #fff;
+      }
+      .cat-metalloid {
+        background: #16a34a;
+        color: #fff;
+      }
+      .cat-nonmetal {
+        background: #0284c7;
+        color: #fff;
+      }
+      .cat-halogen {
+        background: #4f46e5;
+        color: #fff;
+      }
+      .cat-noble {
+        background: #7c3aed;
+        color: #fff;
+      }
+      .cat-lanthanide {
+        background: #db2777;
+        color: #fff;
+      }
+      .cat-actinide {
+        background: #e11d48;
+        color: #fff;
+      }
+      .cat-unknown {
+        background: #525252;
+        color: #fff;
+      }
+      .bg-alkali {
+        background: rgba(220, 38, 38, 0.12);
+      }
+      .bg-alkaline {
+        background: rgba(234, 88, 12, 0.12);
+      }
+      .bg-transition {
+        background: rgba(217, 119, 6, 0.12);
+      }
+      .bg-post-transition {
+        background: rgba(13, 148, 136, 0.12);
+      }
+      .bg-metalloid {
+        background: rgba(22, 163, 74, 0.12);
+      }
+      .bg-nonmetal {
+        background: rgba(2, 132, 199, 0.12);
+      }
+      .bg-halogen {
+        background: rgba(79, 70, 229, 0.12);
+      }
+      .bg-noble {
+        background: rgba(124, 58, 237, 0.12);
+      }
+      .bg-lanthanide {
+        background: rgba(219, 39, 119, 0.12);
+      }
+      .bg-actinide {
+        background: rgba(225, 29, 72, 0.12);
+      }
+      .bg-unknown {
+        background: rgba(82, 82, 82, 0.12);
+      }
+      .legend-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+      }
+      /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+      .br-header {
+        display: flex;
+        justify-content: space-between;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0 0 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #888;
+      }
+      .br-header {
+        margin: 0;
+        padding: 8px 24px 0;
+      }
+    </style>
+    <script
+      src="/_sdk/efe904fe8a212716.data_sdk.js"
+      type="text/javascript"
+      integrity="sha512-oiO0pmn5llS1uDeB2l690YywxqOe/a0U1kzY6RGaLZXtyh9YjTk1CUoK/bJUugc1QbUaJMJ3IE1MtpNY5NBZCw=="
+    ></script>
+    <script
+      src="/_sdk/6125e8aa3c264a2d.resizing_sdk.js"
+      type="text/javascript"
+      integrity="sha512-+j9iK2FF/yFSTU389rFqKj3v0s1ELh1r0aj3mqpsVRZujaeWi0WgN7jmTcWLcBq91dz3NCEyXqMtHbwpOxhDYg=="
+    ></script>
+  </head>
+  <body
+    data-template-id="__page-root"
+    class="min-h-screen"
+    style="background: rgb(255, 255, 255)"
+  >
+    <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+    <header class="px-6 pt-8 pb-4 text-center">
+      <h1
+        data-template-id="page-title"
+        class="canva-text mono"
+        style="
+          color: rgb(0, 0, 0);
+          font-weight: 700;
+          font-style: normal;
+          font-size: 40px;
+        "
+      >
+        Periodic Table of Elements
+      </h1>
+      <p
+        data-template-id="page-subtitle"
+        class="canva-text mt-1"
+        style="
+          color: rgb(0, 0, 0);
+          font-weight: 400;
+          font-style: normal;
+          font-size: 15px;
+        "
+      >
+        보다 자세한 정보는 원소를 클릭하세요.
+      </p>
+    </header>
+    <main class="px-4 pb-8 max-w-[1120px] mx-auto">
+      <div class="mb-4">
+        <h2
+          data-template-id="legend-title"
+          class="canva-text mb-2"
+          style="
+            color: rgb(0, 0, 0);
+            font-weight: 600;
+            font-style: normal;
+            font-size: 12px;
+          "
+        >
+          분류
+        </h2>
+        <div id="legend" class="flex flex-wrap gap-x-4 gap-y-1 text-xs"></div>
+      </div>
+      <div class="overflow-x-auto pb-4">
+        <div
+          id="periodic-table"
+          class="pt-grid"
+          role="grid"
+          aria-label="Periodic Table of Elements"
+        ></div>
+        <div id="lanact-spacer" class="h-3"></div>
+        <div
+          id="lanthanides-row"
+          class="pt-grid"
+          role="row"
+          aria-label="Lanthanides"
+        ></div>
+        <div
+          id="actinides-row"
+          class="pt-grid mt-0.5"
+          role="row"
+          aria-label="Actinides"
+        ></div>
+      </div>
+      <div
+        id="detail-panel"
+        class="detail-panel rounded-xl p-6 mx-auto max-w-2xl"
+        role="region"
+        aria-label="Element Details"
+        aria-live="polite"
+      >
+        <div class="flex justify-between items-start mb-4">
+          <h2
+            data-template-id="detail-heading"
+            class="canva-text"
+            style="
+              color: rgb(17, 24, 39);
+              font-weight: 700;
+              font-style: normal;
+              font-size: 18px;
+            "
+          >
+            Element Details
+          </h2>
+          <button
+            id="close-detail"
+            class="p-1 rounded hover:bg-black/10 transition"
+            aria-label="Close details"
+          >
+            <span
+              data-template-id="detail-close-label"
+              class="canva-text sr-only"
+              style="
+                color: rgb(148, 163, 184);
+                font-weight: 400;
+                font-style: normal;
+                font-size: 14px;
+              "
+              >Close</span
+            >
+            <i data-lucide="x" style="width: 20px; height: 20px"></i>
+          </button>
+        </div>
+        <div id="detail-content"></div>
+      </div>
+    </main>
+    <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+    <script
+      src="/_sdk/274fd4fd45a118b9.editing_sdk.js"
+      integrity="sha512-Msn1UaaFDR3Yt1OVL96AgNy0kzYVTLWkVJwUwLRJ3gbq2DQnMuYov/plm47uJdHn55RV6P7ZhZXYeKThvykMhA=="
+    ></script>
+    <script>
+      const elements = [
+        {
+          z: 1,
+          sym: "H",
+          name: "수소",
+          mass: 1.008,
+          cat: "nonmetal",
+          ec: "1s¹",
+          phase: "Gas",
+          desc: "The lightest and most abundant element in the universe. Essential component of water.",
+          yr: 1766,
+          r: 1,
+          c: 1,
+        },
+        {
+          z: 2,
+          sym: "He",
+          name: "헬륨",
+          mass: 4.003,
+          cat: "noble",
+          ec: "1s²",
+          phase: "Gas",
+          desc: "Second lightest element, used in balloons and cryogenics. Inert noble gas.",
+          yr: 1868,
+          r: 1,
+          c: 18,
+        },
+        {
+          z: 3,
+          sym: "Li",
+          name: "리튬",
+          mass: 6.941,
+          cat: "alkali",
+          ec: "[He] 2s¹",
+          phase: "Solid",
+          desc: "Lightest metal, widely used in rechargeable batteries.",
+          yr: 1817,
+          r: 2,
+          c: 1,
+        },
+        {
+          z: 4,
+          sym: "Be",
+          name: "베릴륨",
+          mass: 9.012,
+          cat: "alkaline",
+          ec: "[He] 2s²",
+          phase: "Solid",
+          desc: "Lightweight metal used in aerospace materials and X-ray windows.",
+          yr: 1798,
+          r: 2,
+          c: 2,
+        },
+        {
+          z: 5,
+          sym: "B",
+          name: "붕소",
+          mass: 10.81,
+          cat: "metalloid",
+          ec: "[He] 2s² 2p¹",
+          phase: "Solid",
+          desc: "Metalloid used in glass, ceramics, and as a semiconductor dopant.",
+          yr: 1808,
+          r: 2,
+          c: 13,
+        },
+        {
+          z: 6,
+          sym: "C",
+          name: "탄소",
+          mass: 12.011,
+          cat: "nonmetal",
+          ec: "[He] 2s² 2p²",
+          phase: "Solid",
+          desc: "Basis of all known life. Found as diamond, graphite, and fullerenes.",
+          yr: null,
+          r: 2,
+          c: 14,
+        },
+        {
+          z: 7,
+          sym: "N",
+          name: "질소",
+          mass: 14.007,
+          cat: "nonmetal",
+          ec: "[He] 2s² 2p³",
+          phase: "Gas",
+          desc: "Makes up 78% of Earth's atmosphere. Essential for amino acids and DNA.",
+          yr: 1772,
+          r: 2,
+          c: 15,
+        },
+        {
+          z: 8,
+          sym: "O",
+          name: "산소",
+          mass: 15.999,
+          cat: "nonmetal",
+          ec: "[He] 2s² 2p⁴",
+          phase: "Gas",
+          desc: "Essential for respiration. Most abundant element in Earth's crust.",
+          yr: 1774,
+          r: 2,
+          c: 16,
+        },
+        {
+          z: 9,
+          sym: "F",
+          name: "플루오린",
+          mass: 18.998,
+          cat: "halogen",
+          ec: "[He] 2s² 2p⁵",
+          phase: "Gas",
+          desc: "Most electronegative element. Used in toothpaste and Teflon.",
+          yr: 1886,
+          r: 2,
+          c: 17,
+        },
+        {
+          z: 10,
+          sym: "Ne",
+          name: "네온",
+          mass: 20.18,
+          cat: "noble",
+          ec: "[He] 2s² 2p⁶",
+          phase: "Gas",
+          desc: "Noble gas famous for its use in bright neon signs.",
+          yr: 1898,
+          r: 2,
+          c: 18,
+        },
+        {
+          z: 11,
+          sym: "Na",
+          name: "나트륨",
+          mass: 22.99,
+          cat: "alkali",
+          ec: "[Ne] 3s¹",
+          phase: "Solid",
+          desc: "Highly reactive metal. Essential nutrient found in table salt.",
+          yr: 1807,
+          r: 3,
+          c: 1,
+        },
+        {
+          z: 12,
+          sym: "Mg",
+          name: "마그네슘",
+          mass: 24.305,
+          cat: "alkaline",
+          ec: "[Ne] 3s²",
+          phase: "Solid",
+          desc: "Lightweight structural metal. Burns with a brilliant white flame.",
+          yr: 1755,
+          r: 3,
+          c: 2,
+        },
+        {
+          z: 13,
+          sym: "Al",
+          name: "알루미늄",
+          mass: 26.982,
+          cat: "post-transition",
+          ec: "[Ne] 3s² 3p¹",
+          phase: "Solid",
+          desc: "Most abundant metal in Earth's crust. Widely used in packaging and transport.",
+          yr: 1825,
+          r: 3,
+          c: 13,
+        },
+        {
+          z: 14,
+          sym: "Si",
+          name: "규소",
+          mass: 28.086,
+          cat: "metalloid",
+          ec: "[Ne] 3s² 3p²",
+          phase: "Solid",
+          desc: "Semiconductor foundation of modern electronics and computer chips.",
+          yr: 1824,
+          r: 3,
+          c: 14,
+        },
+        {
+          z: 15,
+          sym: "P",
+          name: "인",
+          mass: 30.974,
+          cat: "nonmetal",
+          ec: "[Ne] 3s² 3p³",
+          phase: "Solid",
+          desc: "Essential for DNA and ATP. Used in fertilizers and matches.",
+          yr: 1669,
+          r: 3,
+          c: 15,
+        },
+        {
+          z: 16,
+          sym: "S",
+          name: "황",
+          mass: 32.06,
+          cat: "nonmetal",
+          ec: "[Ne] 3s² 3p⁴",
+          phase: "Solid",
+          desc: "Yellow nonmetal with a distinctive smell. Used in sulfuric acid production.",
+          yr: null,
+          r: 3,
+          c: 16,
+        },
+        {
+          z: 17,
+          sym: "Cl",
+          name: "염소",
+          mass: 35.45,
+          cat: "halogen",
+          ec: "[Ne] 3s² 3p⁵",
+          phase: "Gas",
+          desc: "Used in water purification and as a disinfectant.",
+          yr: 1774,
+          r: 3,
+          c: 17,
+        },
+        {
+          z: 18,
+          sym: "Ar",
+          name: "아르곤",
+          mass: 39.948,
+          cat: "noble",
+          ec: "[Ne] 3s² 3p⁶",
+          phase: "Gas",
+          desc: "Third most abundant gas in the atmosphere. Used in welding.",
+          yr: 1894,
+          r: 3,
+          c: 18,
+        },
+        {
+          z: 19,
+          sym: "K",
+          name: "칼륨",
+          mass: 39.098,
+          cat: "alkali",
+          ec: "[Ar] 4s¹",
+          phase: "Solid",
+          desc: "Essential nutrient for cells. Reacts vigorously with water.",
+          yr: 1807,
+          r: 4,
+          c: 1,
+        },
+        {
+          z: 20,
+          sym: "Ca",
+          name: "칼슘",
+          mass: 40.078,
+          cat: "alkaline",
+          ec: "[Ar] 4s²",
+          phase: "Solid",
+          desc: "Essential for bones and teeth. Fifth most abundant element in the body.",
+          yr: 1808,
+          r: 4,
+          c: 2,
+        },
+        {
+          z: 21,
+          sym: "Sc",
+          name: "스칸듐",
+          mass: 44.956,
+          cat: "transition",
+          ec: "[Ar] 3d¹ 4s²",
+          phase: "Solid",
+          desc: "Lightweight transition metal used in aerospace alloys.",
+          yr: 1879,
+          r: 4,
+          c: 3,
+        },
+        {
+          z: 22,
+          sym: "Ti",
+          name: "타이타늄",
+          mass: 47.867,
+          cat: "transition",
+          ec: "[Ar] 3d² 4s²",
+          phase: "Solid",
+          desc: "Strong, corrosion-resistant metal used in implants and aircraft.",
+          yr: 1791,
+          r: 4,
+          c: 4,
+        },
+        {
+          z: 23,
+          sym: "V",
+          name: "바나듐",
+          mass: 50.942,
+          cat: "transition",
+          ec: "[Ar] 3d³ 4s²",
+          phase: "Solid",
+          desc: "Used to strengthen steel. Found in some mineral springs.",
+          yr: 1801,
+          r: 4,
+          c: 5,
+        },
+        {
+          z: 24,
+          sym: "Cr",
+          name: "크로뮴",
+          mass: 51.996,
+          cat: "transition",
+          ec: "[Ar] 3d⁵ 4s¹",
+          phase: "Solid",
+          desc: "Hard metal known for its shiny finish. Used in chrome plating.",
+          yr: 1797,
+          r: 4,
+          c: 6,
+        },
+        {
+          z: 25,
+          sym: "Mn",
+          name: "망가니즈",
+          mass: 54.938,
+          cat: "transition",
+          ec: "[Ar] 3d⁵ 4s²",
+          phase: "Solid",
+          desc: "Essential for steel production and enzyme function.",
+          yr: 1774,
+          r: 4,
+          c: 7,
+        },
+        {
+          z: 26,
+          sym: "Fe",
+          name: "철",
+          mass: 55.845,
+          cat: "transition",
+          ec: "[Ar] 3d⁶ 4s²",
+          phase: "Solid",
+          desc: "Most used metal worldwide. Core component of Earth's core.",
+          yr: null,
+          r: 4,
+          c: 8,
+        },
+        {
+          z: 27,
+          sym: "Co",
+          name: "코발트",
+          mass: 58.933,
+          cat: "transition",
+          ec: "[Ar] 3d⁷ 4s²",
+          phase: "Solid",
+          desc: "Used in blue pigments and rechargeable battery cathodes.",
+          yr: 1735,
+          r: 4,
+          c: 9,
+        },
+        {
+          z: 28,
+          sym: "Ni",
+          name: "니켈",
+          mass: 58.693,
+          cat: "transition",
+          ec: "[Ar] 3d⁸ 4s²",
+          phase: "Solid",
+          desc: "Corrosion-resistant metal used in coins and stainless steel.",
+          yr: 1751,
+          r: 4,
+          c: 10,
+        },
+        {
+          z: 29,
+          sym: "Cu",
+          name: "구리",
+          mass: 63.546,
+          cat: "transition",
+          ec: "[Ar] 3d¹⁰ 4s¹",
+          phase: "Solid",
+          desc: "Excellent conductor used in electrical wiring since antiquity.",
+          yr: null,
+          r: 4,
+          c: 11,
+        },
+        {
+          z: 30,
+          sym: "Zn",
+          name: "아연",
+          mass: 65.38,
+          cat: "transition",
+          ec: "[Ar] 3d¹⁰ 4s²",
+          phase: "Solid",
+          desc: "Used to galvanize steel and in batteries. Essential trace element.",
+          yr: null,
+          r: 4,
+          c: 12,
+        },
+        {
+          z: 31,
+          sym: "Ga",
+          name: "갈륨",
+          mass: 69.723,
+          cat: "post-transition",
+          ec: "[Ar] 3d¹⁰ 4s² 4p¹",
+          phase: "Solid",
+          desc: "Melts near body temperature. Used in semiconductors and LEDs.",
+          yr: 1875,
+          r: 4,
+          c: 13,
+        },
+        {
+          z: 32,
+          sym: "Ge",
+          name: "저마늄",
+          mass: 72.63,
+          cat: "metalloid",
+          ec: "[Ar] 3d¹⁰ 4s² 4p²",
+          phase: "Solid",
+          desc: "Semiconductor used in fiber optics and infrared optics.",
+          yr: 1886,
+          r: 4,
+          c: 14,
+        },
+        {
+          z: 33,
+          sym: "As",
+          name: "비소",
+          mass: 74.922,
+          cat: "metalloid",
+          ec: "[Ar] 3d¹⁰ 4s² 4p³",
+          phase: "Solid",
+          desc: "Toxic metalloid historically used in pigments and pesticides.",
+          yr: null,
+          r: 4,
+          c: 15,
+        },
+        {
+          z: 34,
+          sym: "Se",
+          name: "셀레늄",
+          mass: 78.971,
+          cat: "nonmetal",
+          ec: "[Ar] 3d¹⁰ 4s² 4p⁴",
+          phase: "Solid",
+          desc: "Essential trace element. Used in photocells and glass production.",
+          yr: 1817,
+          r: 4,
+          c: 16,
+        },
+        {
+          z: 35,
+          sym: "Br",
+          name: "브로민",
+          mass: 79.904,
+          cat: "halogen",
+          ec: "[Ar] 3d¹⁰ 4s² 4p⁵",
+          phase: "Liquid",
+          desc: "One of two elements liquid at room temperature. Used in flame retardants.",
+          yr: 1826,
+          r: 4,
+          c: 17,
+        },
+        {
+          z: 36,
+          sym: "Kr",
+          name: "크립톤",
+          mass: 83.798,
+          cat: "noble",
+          ec: "[Ar] 3d¹⁰ 4s² 4p⁶",
+          phase: "Gas",
+          desc: "Noble gas used in photographic flash equipment and some fluorescent lamps.",
+          yr: 1898,
+          r: 4,
+          c: 18,
+        },
+        {
+          z: 37,
+          sym: "Rb",
+          name: "루비듐",
+          mass: 85.468,
+          cat: "alkali",
+          ec: "[Kr] 5s¹",
+          phase: "Solid",
+          desc: "Soft, highly reactive alkali metal. Used in atomic clocks.",
+          yr: 1861,
+          r: 5,
+          c: 1,
+        },
+        {
+          z: 38,
+          sym: "Sr",
+          name: "스트론튬",
+          mass: 87.62,
+          cat: "alkaline",
+          ec: "[Kr] 5s²",
+          phase: "Solid",
+          desc: "Produces brilliant red flames. Used in fireworks and flares.",
+          yr: 1790,
+          r: 5,
+          c: 2,
+        },
+        {
+          z: 39,
+          sym: "Y",
+          name: "이트륨",
+          mass: 88.906,
+          cat: "transition",
+          ec: "[Kr] 4d¹ 5s²",
+          phase: "Solid",
+          desc: "Used in LEDs, lasers, and superconductors.",
+          yr: 1794,
+          r: 5,
+          c: 3,
+        },
+        {
+          z: 40,
+          sym: "Zr",
+          name: "지르코늄",
+          mass: 91.224,
+          cat: "transition",
+          ec: "[Kr] 4d² 5s²",
+          phase: "Solid",
+          desc: "Corrosion-resistant metal used in nuclear reactors.",
+          yr: 1789,
+          r: 5,
+          c: 4,
+        },
+        {
+          z: 41,
+          sym: "Nb",
+          name: "나이오븀",
+          mass: 92.906,
+          cat: "transition",
+          ec: "[Kr] 4d⁴ 5s¹",
+          phase: "Solid",
+          desc: "Superconducting metal used in MRI magnets and particle accelerators.",
+          yr: 1801,
+          r: 5,
+          c: 5,
+        },
+        {
+          z: 42,
+          sym: "Mo",
+          name: "몰리브데넘",
+          mass: 95.95,
+          cat: "transition",
+          ec: "[Kr] 4d⁵ 5s¹",
+          phase: "Solid",
+          desc: "High-melting-point metal used in steel alloys and catalysts.",
+          yr: 1781,
+          r: 5,
+          c: 6,
+        },
+        {
+          z: 43,
+          sym: "Tc",
+          name: "테크네튬",
+          mass: 98,
+          cat: "transition",
+          ec: "[Kr] 4d⁵ 5s²",
+          phase: "Solid",
+          desc: "First artificially produced element. Used in medical imaging.",
+          yr: 1937,
+          r: 5,
+          c: 7,
+        },
+        {
+          z: 44,
+          sym: "Ru",
+          name: "루테늄",
+          mass: 101.07,
+          cat: "transition",
+          ec: "[Kr] 4d⁷ 5s¹",
+          phase: "Solid",
+          desc: "Rare transition metal used in electronics and as a catalyst.",
+          yr: 1844,
+          r: 5,
+          c: 8,
+        },
+        {
+          z: 45,
+          sym: "Rh",
+          name: "로듐",
+          mass: 102.91,
+          cat: "transition",
+          ec: "[Kr] 4d⁸ 5s¹",
+          phase: "Solid",
+          desc: "Extremely rare and valuable. Used in catalytic converters.",
+          yr: 1803,
+          r: 5,
+          c: 9,
+        },
+        {
+          z: 46,
+          sym: "Pd",
+          name: "팔라듐",
+          mass: 106.42,
+          cat: "transition",
+          ec: "[Kr] 4d¹⁰",
+          phase: "Solid",
+          desc: "Precious metal used in catalytic converters and electronics.",
+          yr: 1803,
+          r: 5,
+          c: 10,
+        },
+        {
+          z: 47,
+          sym: "Ag",
+          name: "은",
+          mass: 107.87,
+          cat: "transition",
+          ec: "[Kr] 4d¹⁰ 5s¹",
+          phase: "Solid",
+          desc: "Best conductor of electricity. Used in jewelry and photography.",
+          yr: null,
+          r: 5,
+          c: 11,
+        },
+        {
+          z: 48,
+          sym: "Cd",
+          name: "카드뮴",
+          mass: 112.41,
+          cat: "transition",
+          ec: "[Kr] 4d¹⁰ 5s²",
+          phase: "Solid",
+          desc: "Toxic heavy metal formerly used in batteries and pigments.",
+          yr: 1817,
+          r: 5,
+          c: 12,
+        },
+        {
+          z: 49,
+          sym: "In",
+          name: "인듐",
+          mass: 114.82,
+          cat: "post-transition",
+          ec: "[Kr] 4d¹⁰ 5s² 5p¹",
+          phase: "Solid",
+          desc: "Soft metal used in touchscreens and LCD displays.",
+          yr: 1863,
+          r: 5,
+          c: 13,
+        },
+        {
+          z: 50,
+          sym: "Sn",
+          name: "주석",
+          mass: 118.71,
+          cat: "post-transition",
+          ec: "[Kr] 4d¹⁰ 5s² 5p²",
+          phase: "Solid",
+          desc: "Used since antiquity in bronze and tin cans.",
+          yr: null,
+          r: 5,
+          c: 14,
+        },
+        {
+          z: 51,
+          sym: "Sb",
+          name: "안티모니",
+          mass: 121.76,
+          cat: "metalloid",
+          ec: "[Kr] 4d¹⁰ 5s² 5p³",
+          phase: "Solid",
+          desc: "Metalloid used in flame retardants and lead-acid batteries.",
+          yr: null,
+          r: 5,
+          c: 15,
+        },
+        {
+          z: 52,
+          sym: "Te",
+          name: "텔루륨",
+          mass: 127.6,
+          cat: "metalloid",
+          ec: "[Kr] 4d¹⁰ 5s² 5p⁴",
+          phase: "Solid",
+          desc: "Rare metalloid used in solar cells and thermoelectric devices.",
+          yr: 1783,
+          r: 5,
+          c: 16,
+        },
+        {
+          z: 53,
+          sym: "I",
+          name: "아이오딘",
+          mass: 126.9,
+          cat: "halogen",
+          ec: "[Kr] 4d¹⁰ 5s² 5p⁵",
+          phase: "Solid",
+          desc: "Essential for thyroid hormones. Used as a disinfectant.",
+          yr: 1811,
+          r: 5,
+          c: 17,
+        },
+        {
+          z: 54,
+          sym: "Xe",
+          name: "제논",
+          mass: 131.29,
+          cat: "noble",
+          ec: "[Kr] 4d¹⁰ 5s² 5p⁶",
+          phase: "Gas",
+          desc: "Noble gas used in flash lamps, ion propulsion, and anesthesia.",
+          yr: 1898,
+          r: 5,
+          c: 18,
+        },
+        {
+          z: 55,
+          sym: "Cs",
+          name: "세슘",
+          mass: 132.91,
+          cat: "alkali",
+          ec: "[Xe] 6s¹",
+          phase: "Solid",
+          desc: "Most electropositive stable element. Used in atomic clocks.",
+          yr: 1860,
+          r: 6,
+          c: 1,
+        },
+        {
+          z: 56,
+          sym: "Ba",
+          name: "바륨",
+          mass: 137.33,
+          cat: "alkaline",
+          ec: "[Xe] 6s²",
+          phase: "Solid",
+          desc: "Used in medical imaging (barium swallow) and fireworks.",
+          yr: 1808,
+          r: 6,
+          c: 2,
+        },
+        {
+          z: 57,
+          sym: "La",
+          name: "란타넘",
+          mass: 138.91,
+          cat: "lanthanide",
+          ec: "[Xe] 5d¹ 6s²",
+          phase: "Solid",
+          desc: "First of the lanthanides. Used in camera lenses and catalysts.",
+          yr: 1839,
+          r: 9,
+          c: 3,
+        },
+        {
+          z: 58,
+          sym: "Ce",
+          name: "세륨",
+          mass: 140.12,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹ 5d¹ 6s²",
+          phase: "Solid",
+          desc: "Most abundant rare earth element. Used in catalytic converters.",
+          yr: 1803,
+          r: 9,
+          c: 4,
+        },
+        {
+          z: 59,
+          sym: "Pr",
+          name: "프라세오디뮴",
+          mass: 140.91,
+          cat: "lanthanide",
+          ec: "[Xe] 4f³ 6s²",
+          phase: "Solid",
+          desc: "Used in strong magnets and as a glass colorant.",
+          yr: 1885,
+          r: 9,
+          c: 5,
+        },
+        {
+          z: 60,
+          sym: "Nd",
+          name: "네오디뮴",
+          mass: 144.24,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁴ 6s²",
+          phase: "Solid",
+          desc: "Used in powerful permanent magnets found in headphones and motors.",
+          yr: 1885,
+          r: 9,
+          c: 6,
+        },
+        {
+          z: 61,
+          sym: "Pm",
+          name: "프로메튬",
+          mass: 145,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁵ 6s²",
+          phase: "Solid",
+          desc: "Radioactive rare earth used in luminous paint and atomic batteries.",
+          yr: 1945,
+          r: 9,
+          c: 7,
+        },
+        {
+          z: 62,
+          sym: "Sm",
+          name: "사마륨",
+          mass: 150.36,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁶ 6s²",
+          phase: "Solid",
+          desc: "Used in samarium-cobalt magnets and cancer treatment.",
+          yr: 1879,
+          r: 9,
+          c: 8,
+        },
+        {
+          z: 63,
+          sym: "Eu",
+          name: "유로퓸",
+          mass: 151.96,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁷ 6s²",
+          phase: "Solid",
+          desc: "Used in euro banknote anti-forgery phosphors and LED screens.",
+          yr: 1901,
+          r: 9,
+          c: 9,
+        },
+        {
+          z: 64,
+          sym: "Gd",
+          name: "가돌리늄",
+          mass: 157.25,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁷ 5d¹ 6s²",
+          phase: "Solid",
+          desc: "Used as MRI contrast agent due to its magnetic properties.",
+          yr: 1880,
+          r: 9,
+          c: 10,
+        },
+        {
+          z: 65,
+          sym: "Tb",
+          name: "터븀",
+          mass: 158.93,
+          cat: "lanthanide",
+          ec: "[Xe] 4f⁹ 6s²",
+          phase: "Solid",
+          desc: "Used in green phosphors for displays and fluorescent lamps.",
+          yr: 1843,
+          r: 9,
+          c: 11,
+        },
+        {
+          z: 66,
+          sym: "Dy",
+          name: "디스프로슘",
+          mass: 162.5,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹⁰ 6s²",
+          phase: "Solid",
+          desc: "Used in neodymium magnets and nuclear reactor control rods.",
+          yr: 1886,
+          r: 9,
+          c: 12,
+        },
+        {
+          z: 67,
+          sym: "Ho",
+          name: "홀뮴",
+          mass: 164.93,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹¹ 6s²",
+          phase: "Solid",
+          desc: "Has the highest magnetic moment of any element. Used in lasers.",
+          yr: 1878,
+          r: 9,
+          c: 13,
+        },
+        {
+          z: 68,
+          sym: "Er",
+          name: "어븀",
+          mass: 167.26,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹² 6s²",
+          phase: "Solid",
+          desc: "Used in fiber optic amplifiers and pink glass colorant.",
+          yr: 1842,
+          r: 9,
+          c: 14,
+        },
+        {
+          z: 69,
+          sym: "Tm",
+          name: "툴륨",
+          mass: 168.93,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹³ 6s²",
+          phase: "Solid",
+          desc: "Rarest lanthanide. Used in portable X-ray devices.",
+          yr: 1879,
+          r: 9,
+          c: 15,
+        },
+        {
+          z: 70,
+          sym: "Yb",
+          name: "이터븀",
+          mass: 173.05,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹⁴ 6s²",
+          phase: "Solid",
+          desc: "Used in stress gauges, lasers, and atomic clocks.",
+          yr: 1878,
+          r: 9,
+          c: 16,
+        },
+        {
+          z: 71,
+          sym: "Lu",
+          name: "루테튬",
+          mass: 174.97,
+          cat: "lanthanide",
+          ec: "[Xe] 4f¹⁴ 5d¹ 6s²",
+          phase: "Solid",
+          desc: "Densest and hardest lanthanide. Used in PET scan detectors.",
+          yr: 1907,
+          r: 9,
+          c: 17,
+        },
+        {
+          z: 72,
+          sym: "Hf",
+          name: "하프늄",
+          mass: 178.49,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d² 6s²",
+          phase: "Solid",
+          desc: "Used in nuclear reactor control rods and high-temperature alloys.",
+          yr: 1923,
+          r: 6,
+          c: 4,
+        },
+        {
+          z: 73,
+          sym: "Ta",
+          name: "탄탈럼",
+          mass: 180.95,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d³ 6s²",
+          phase: "Solid",
+          desc: "Highly corrosion-resistant. Used in electronic capacitors and surgical implants.",
+          yr: 1802,
+          r: 6,
+          c: 5,
+        },
+        {
+          z: 74,
+          sym: "W",
+          name: "텅스텐",
+          mass: 183.84,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d⁴ 6s²",
+          phase: "Solid",
+          desc: "Highest melting point of all elements. Used in light bulb filaments.",
+          yr: 1783,
+          r: 6,
+          c: 6,
+        },
+        {
+          z: 75,
+          sym: "Re",
+          name: "레늄",
+          mass: 186.21,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d⁵ 6s²",
+          phase: "Solid",
+          desc: "One of the rarest elements. Used in jet engine superalloys.",
+          yr: 1925,
+          r: 6,
+          c: 7,
+        },
+        {
+          z: 76,
+          sym: "Os",
+          name: "오스뮴",
+          mass: 190.23,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d⁶ 6s²",
+          phase: "Solid",
+          desc: "Densest naturally occurring element. Used in fountain pen tips.",
+          yr: 1803,
+          r: 6,
+          c: 8,
+        },
+        {
+          z: 77,
+          sym: "Ir",
+          name: "이리듐",
+          mass: 192.22,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d⁷ 6s²",
+          phase: "Solid",
+          desc: "Most corrosion-resistant metal. Found in the K-Pg boundary layer.",
+          yr: 1803,
+          r: 6,
+          c: 9,
+        },
+        {
+          z: 78,
+          sym: "Pt",
+          name: "백금",
+          mass: 195.08,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d⁹ 6s¹",
+          phase: "Solid",
+          desc: "Precious metal used in catalytic converters, jewelry, and chemotherapy.",
+          yr: 1735,
+          r: 6,
+          c: 10,
+        },
+        {
+          z: 79,
+          sym: "Au",
+          name: "금",
+          mass: 196.97,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹",
+          phase: "Solid",
+          desc: "Prized since antiquity for its beauty. Best conductor among metals after silver.",
+          yr: null,
+          r: 6,
+          c: 11,
+        },
+        {
+          z: 80,
+          sym: "Hg",
+          name: "수은",
+          mass: 200.59,
+          cat: "transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s²",
+          phase: "Liquid",
+          desc: "Only metal liquid at room temperature. Formerly used in thermometers.",
+          yr: null,
+          r: 6,
+          c: 12,
+        },
+        {
+          z: 81,
+          sym: "Tl",
+          name: "탈륨",
+          mass: 204.38,
+          cat: "post-transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹",
+          phase: "Solid",
+          desc: "Highly toxic metal formerly used in rat poison and insecticides.",
+          yr: 1861,
+          r: 6,
+          c: 13,
+        },
+        {
+          z: 82,
+          sym: "Pb",
+          name: "납",
+          mass: 207.2,
+          cat: "post-transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²",
+          phase: "Solid",
+          desc: "Dense, toxic metal used in batteries and radiation shielding.",
+          yr: null,
+          r: 6,
+          c: 14,
+        },
+        {
+          z: 83,
+          sym: "Bi",
+          name: "비스무트",
+          mass: 208.98,
+          cat: "post-transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³",
+          phase: "Solid",
+          desc: "Forms beautiful iridescent crystals. Used in medicines and cosmetics.",
+          yr: 1753,
+          r: 6,
+          c: 15,
+        },
+        {
+          z: 84,
+          sym: "Po",
+          name: "폴로늄",
+          mass: 209,
+          cat: "post-transition",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴",
+          phase: "Solid",
+          desc: "Highly radioactive. Discovered by Marie and Pierre Curie.",
+          yr: 1898,
+          r: 6,
+          c: 16,
+        },
+        {
+          z: 85,
+          sym: "At",
+          name: "아스타틴",
+          mass: 210,
+          cat: "halogen",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵",
+          phase: "Solid",
+          desc: "Rarest naturally occurring element. Radioactive halogen.",
+          yr: 1940,
+          r: 6,
+          c: 17,
+        },
+        {
+          z: 86,
+          sym: "Rn",
+          name: "라돈",
+          mass: 222,
+          cat: "noble",
+          ec: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶",
+          phase: "Gas",
+          desc: "Radioactive noble gas. Health hazard when accumulated indoors.",
+          yr: 1900,
+          r: 6,
+          c: 18,
+        },
+        {
+          z: 87,
+          sym: "Fr",
+          name: "프랑슘",
+          mass: 223,
+          cat: "alkali",
+          ec: "[Rn] 7s¹",
+          phase: "Solid",
+          desc: "Most unstable of the first 101 elements. Extremely radioactive alkali metal.",
+          yr: 1939,
+          r: 7,
+          c: 1,
+        },
+        {
+          z: 88,
+          sym: "Ra",
+          name: "라듐",
+          mass: 226,
+          cat: "alkaline",
+          ec: "[Rn] 7s²",
+          phase: "Solid",
+          desc: "Radioactive element discovered by Marie Curie. Formerly used in luminous paint.",
+          yr: 1898,
+          r: 7,
+          c: 2,
+        },
+        {
+          z: 89,
+          sym: "Ac",
+          name: "악티늄",
+          mass: 227,
+          cat: "actinide",
+          ec: "[Rn] 6d¹ 7s²",
+          phase: "Solid",
+          desc: "Radioactive metal that glows blue in the dark.",
+          yr: 1899,
+          r: 10,
+          c: 3,
+        },
+        {
+          z: 90,
+          sym: "Th",
+          name: "토륨",
+          mass: 232.04,
+          cat: "actinide",
+          ec: "[Rn] 6d² 7s²",
+          phase: "Solid",
+          desc: "Potential nuclear fuel. More abundant than uranium.",
+          yr: 1829,
+          r: 10,
+          c: 4,
+        },
+        {
+          z: 91,
+          sym: "Pa",
+          name: "프로트악티늄",
+          mass: 231.04,
+          cat: "actinide",
+          ec: "[Rn] 5f² 6d¹ 7s²",
+          phase: "Solid",
+          desc: "Rare, radioactive actinide. One of the rarest natural elements.",
+          yr: 1913,
+          r: 10,
+          c: 5,
+        },
+        {
+          z: 92,
+          sym: "U",
+          name: "우라늄",
+          mass: 238.03,
+          cat: "actinide",
+          ec: "[Rn] 5f³ 6d¹ 7s²",
+          phase: "Solid",
+          desc: "Primary fuel for nuclear reactors and atomic weapons.",
+          yr: 1789,
+          r: 10,
+          c: 6,
+        },
+        {
+          z: 93,
+          sym: "Np",
+          name: "넵투늄",
+          mass: 237,
+          cat: "actinide",
+          ec: "[Rn] 5f⁴ 6d¹ 7s²",
+          phase: "Solid",
+          desc: "First transuranium element. Found in nuclear waste.",
+          yr: 1940,
+          r: 10,
+          c: 7,
+        },
+        {
+          z: 94,
+          sym: "Pu",
+          name: "플루토늄",
+          mass: 244,
+          cat: "actinide",
+          ec: "[Rn] 5f⁶ 7s²",
+          phase: "Solid",
+          desc: "Used in nuclear weapons and spacecraft power sources.",
+          yr: 1940,
+          r: 10,
+          c: 8,
+        },
+        {
+          z: 95,
+          sym: "Am",
+          name: "아메리슘",
+          mass: 243,
+          cat: "actinide",
+          ec: "[Rn] 5f⁷ 7s²",
+          phase: "Solid",
+          desc: "Used in household smoke detectors.",
+          yr: 1944,
+          r: 10,
+          c: 9,
+        },
+        {
+          z: 96,
+          sym: "Cm",
+          name: "퀴륨",
+          mass: 247,
+          cat: "actinide",
+          ec: "[Rn] 5f⁷ 6d¹ 7s²",
+          phase: "Solid",
+          desc: "Named after Marie and Pierre Curie. Used in space exploration.",
+          yr: 1944,
+          r: 10,
+          c: 10,
+        },
+        {
+          z: 97,
+          sym: "Bk",
+          name: "버클륨",
+          mass: 247,
+          cat: "actinide",
+          ec: "[Rn] 5f⁹ 7s²",
+          phase: "Solid",
+          desc: "Named after Berkeley, California. Produced in nuclear reactors.",
+          yr: 1949,
+          r: 10,
+          c: 11,
+        },
+        {
+          z: 98,
+          sym: "Cf",
+          name: "캘리포늄",
+          mass: 251,
+          cat: "actinide",
+          ec: "[Rn] 5f¹⁰ 7s²",
+          phase: "Solid",
+          desc: "Used as a neutron source for detecting gold and silver ores.",
+          yr: 1950,
+          r: 10,
+          c: 12,
+        },
+        {
+          z: 99,
+          sym: "Es",
+          name: "아인슈타이늄",
+          mass: 252,
+          cat: "actinide",
+          ec: "[Rn] 5f¹¹ 7s²",
+          phase: "Solid",
+          desc: "Named after Albert Einstein. Discovered in nuclear fallout.",
+          yr: 1952,
+          r: 10,
+          c: 13,
+        },
+        {
+          z: 100,
+          sym: "Fm",
+          name: "페르뮴",
+          mass: 257,
+          cat: "actinide",
+          ec: "[Rn] 5f¹² 7s²",
+          phase: "Solid",
+          desc: "Named after Enrico Fermi. Created in thermonuclear explosions.",
+          yr: 1952,
+          r: 10,
+          c: 14,
+        },
+        {
+          z: 101,
+          sym: "Md",
+          name: "멘델레븀",
+          mass: 258,
+          cat: "actinide",
+          ec: "[Rn] 5f¹³ 7s²",
+          phase: "Solid",
+          desc: "Named after Dmitri Mendeleev, creator of the periodic table.",
+          yr: 1955,
+          r: 10,
+          c: 15,
+        },
+        {
+          z: 102,
+          sym: "No",
+          name: "노벨륨",
+          mass: 259,
+          cat: "actinide",
+          ec: "[Rn] 5f¹⁴ 7s²",
+          phase: "Solid",
+          desc: "Named after Alfred Nobel. Extremely radioactive synthetic element.",
+          yr: 1966,
+          r: 10,
+          c: 16,
+        },
+        {
+          z: 103,
+          sym: "Lr",
+          name: "로렌슘",
+          mass: 266,
+          cat: "actinide",
+          ec: "[Rn] 5f¹⁴ 7s² 7p¹",
+          phase: "Solid",
+          desc: "Named after Ernest Lawrence, inventor of the cyclotron.",
+          yr: 1961,
+          r: 10,
+          c: 17,
+        },
+        {
+          z: 104,
+          sym: "Rf",
+          name: "러더포듐",
+          mass: 267,
+          cat: "transition",
+          ec: "[Rn] 5f¹⁴ 6d² 7s²",
+          phase: "Solid",
+          desc: "Named after Ernest Rutherford. Highly radioactive synthetic element.",
+          yr: 1969,
+          r: 7,
+          c: 4,
+        },
+        {
+          z: 105,
+          sym: "Db",
+          name: "더브늄",
+          mass: 268,
+          cat: "transition",
+          ec: "[Rn] 5f¹⁴ 6d³ 7s²",
+          phase: "Solid",
+          desc: "Named after Dubna, Russia. Short-lived synthetic element.",
+          yr: 1970,
+          r: 7,
+          c: 5,
+        },
+        {
+          z: 106,
+          sym: "Sg",
+          name: "시보귬",
+          mass: 269,
+          cat: "transition",
+          ec: "[Rn] 5f¹⁴ 6d⁴ 7s²",
+          phase: "Solid",
+          desc: "Named after Glenn Seaborg. Synthetic transactinide element.",
+          yr: 1974,
+          r: 7,
+          c: 6,
+        },
+        {
+          z: 107,
+          sym: "Bh",
+          name: "보륨",
+          mass: 270,
+          cat: "transition",
+          ec: "[Rn] 5f¹⁴ 6d⁵ 7s²",
+          phase: "Solid",
+          desc: "Named after Niels Bohr. Highly radioactive synthetic element.",
+          yr: 1981,
+          r: 7,
+          c: 7,
+        },
+        {
+          z: 108,
+          sym: "Hs",
+          name: "하슘",
+          mass: 277,
+          cat: "transition",
+          ec: "[Rn] 5f¹⁴ 6d⁶ 7s²",
+          phase: "Solid",
+          desc: "Named after the German state of Hesse. Synthetic element.",
+          yr: 1984,
+          r: 7,
+          c: 8,
+        },
+        {
+          z: 109,
+          sym: "Mt",
+          name: "마이트너륨",
+          mass: 278,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d⁷ 7s²",
+          phase: "Solid",
+          desc: "Named after Lise Meitner. Properties not yet well characterized.",
+          yr: 1982,
+          r: 7,
+          c: 9,
+        },
+        {
+          z: 110,
+          sym: "Ds",
+          name: "다름슈타튬",
+          mass: 281,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d⁸ 7s²",
+          phase: "Solid",
+          desc: "Named after Darmstadt, Germany. Extremely short-lived.",
+          yr: 1994,
+          r: 7,
+          c: 10,
+        },
+        {
+          z: 111,
+          sym: "Rg",
+          name: "뢴트게늄",
+          mass: 282,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d⁹ 7s²",
+          phase: "Solid",
+          desc: "Named after Wilhelm Röntgen, discoverer of X-rays.",
+          yr: 1994,
+          r: 7,
+          c: 11,
+        },
+        {
+          z: 112,
+          sym: "Cn",
+          name: "코페르니슘",
+          mass: 285,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s²",
+          phase: "Solid",
+          desc: "Named after Nicolaus Copernicus. May behave as a noble gas.",
+          yr: 1996,
+          r: 7,
+          c: 12,
+        },
+        {
+          z: 113,
+          sym: "Nh",
+          name: "니호늄",
+          mass: 286,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹",
+          phase: "Solid",
+          desc: "Named after Japan (Nihon). First element discovered in Asia.",
+          yr: 2003,
+          r: 7,
+          c: 13,
+        },
+        {
+          z: 114,
+          sym: "Fl",
+          name: "플레로븀",
+          mass: 289,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²",
+          phase: "Solid",
+          desc: "Named after Flerov Laboratory. May behave as a noble gas.",
+          yr: 1999,
+          r: 7,
+          c: 14,
+        },
+        {
+          z: 115,
+          sym: "Mc",
+          name: "모스코븀",
+          mass: 290,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³",
+          phase: "Solid",
+          desc: "Named after Moscow. Superheavy synthetic element.",
+          yr: 2003,
+          r: 7,
+          c: 15,
+        },
+        {
+          z: 116,
+          sym: "Lv",
+          name: "리버모륨",
+          mass: 293,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴",
+          phase: "Solid",
+          desc: "Named after Lawrence Livermore National Laboratory.",
+          yr: 2000,
+          r: 7,
+          c: 16,
+        },
+        {
+          z: 117,
+          sym: "Ts",
+          name: "테네신",
+          mass: 294,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵",
+          phase: "Solid",
+          desc: "Named after Tennessee. Second-heaviest known halogen.",
+          yr: 2010,
+          r: 7,
+          c: 17,
+        },
+        {
+          z: 118,
+          sym: "Og",
+          name: "오가네손",
+          mass: 294,
+          cat: "unknown",
+          ec: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶",
+          phase: "Solid",
+          desc: "Heaviest known element. Named after Yuri Oganessian.",
+          yr: 2006,
+          r: 7,
+          c: 18,
+        },
+      ];
+
+      const catClass = {
+        alkali: "cat-alkali",
+        alkaline: "cat-alkaline",
+        transition: "cat-transition",
+        "post-transition": "cat-post-transition",
+        metalloid: "cat-metalloid",
+        nonmetal: "cat-nonmetal",
+        halogen: "cat-halogen",
+        noble: "cat-noble",
+        lanthanide: "cat-lanthanide",
+        actinide: "cat-actinide",
+        unknown: "cat-unknown",
+      };
+      const catBg = {
+        alkali: "bg-alkali",
+        alkaline: "bg-alkaline",
+        transition: "bg-transition",
+        "post-transition": "bg-post-transition",
+        metalloid: "bg-metalloid",
+        nonmetal: "bg-nonmetal",
+        halogen: "bg-halogen",
+        noble: "bg-noble",
+        lanthanide: "bg-lanthanide",
+        actinide: "bg-actinide",
+        unknown: "bg-unknown",
+      };
+      const catNames = {
+        alkali: "Alkali Metals",
+        alkaline: "Alkaline Earth",
+        transition: "Transition Metals",
+        "post-transition": "Post-Transition",
+        metalloid: "Metalloids",
+        nonmetal: "Nonmetals",
+        halogen: "Halogens",
+        noble: "Noble Gases",
+        lanthanide: "Lanthanides",
+        actinide: "Actinides",
+        unknown: "Unknown",
+      };
+
+      let selectedEl = null;
+      const panel = document.getElementById("detail-panel");
+      const content = document.getElementById("detail-content");
+
+      function makeCell(el) {
+        const d = document.createElement("div");
+        d.className = `el-cell ${catClass[el.cat]}`;
+        d.setAttribute("role", "button");
+        d.setAttribute("tabindex", "0");
+        d.setAttribute("aria-label", `${el.name}, element ${el.z}`);
+        d.innerHTML = `<span class="num">${el.z}</span><span class="sym">${el.sym}</span><span class="nm">${el.name}</span>`;
+        d.addEventListener("click", () => showDetail(el, d));
+        d.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            showDetail(el, d);
+          }
+        });
+        return d;
+      }
+
+      // Build main grid (rows 1-7, cols 1-18) with placeholders for lanthanide/actinide markers
+      const grid = document.getElementById("periodic-table");
+      const mainEls = elements.filter((e) => e.r >= 1 && e.r <= 7);
+      const cells = Array.from({ length: 7 }, () => Array(18).fill(null));
+      mainEls.forEach((e) => {
+        cells[e.r - 1][e.c - 1] = e;
+      });
+
+      // Place lanthanide/actinide placeholder markers at row 6 col 3 and row 7 col 3
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 18; c++) {
+          const el = cells[r][c];
+          if (r === 5 && c === 2) {
+            const m = document.createElement("div");
+            m.className = "el-cell cat-lanthanide";
+            m.style.fontSize = "9px";
+            m.style.opacity = "0.7";
+            m.style.cursor = "default";
+            m.innerHTML =
+              "<span class='sym' style='font-size:11px'>57-71</span>";
+            grid.appendChild(m);
+          } else if (r === 6 && c === 2) {
+            const m = document.createElement("div");
+            m.className = "el-cell cat-actinide";
+            m.style.fontSize = "9px";
+            m.style.opacity = "0.7";
+            m.style.cursor = "default";
+            m.innerHTML =
+              "<span class='sym' style='font-size:11px'>89-103</span>";
+            grid.appendChild(m);
+          } else if (el) {
+            grid.appendChild(makeCell(el));
+          } else {
+            const sp = document.createElement("div");
+            sp.style.width = "58px";
+            sp.style.height = "62px";
+            grid.appendChild(sp);
+          }
+        }
+      }
+
+      // Lanthanides & Actinides rows
+      const lanRow = document.getElementById("lanthanides-row");
+      const actRow = document.getElementById("actinides-row");
+      const lans = elements.filter((e) => e.r === 9).sort((a, b) => a.c - b.c);
+      const acts = elements.filter((e) => e.r === 10).sort((a, b) => a.c - b.c);
+
+      // Pad with 2 empty spacers for alignment (cols 1-2 empty)
+      for (let i = 0; i < 2; i++) {
+        const s = document.createElement("div");
+        s.style.width = "58px";
+        s.style.height = "62px";
+        lanRow.appendChild(s);
+      }
+      lans.forEach((e) => lanRow.appendChild(makeCell(e)));
+      for (let i = 0; i < 2; i++) {
+        const s = document.createElement("div");
+        s.style.width = "58px";
+        s.style.height = "62px";
+        actRow.appendChild(s);
+      }
+      acts.forEach((e) => actRow.appendChild(makeCell(e)));
+
+      // Legend
+      const legend = document.getElementById("legend");
+      Object.entries(catNames).forEach(([k, v]) => {
+        const d = document.createElement("div");
+        d.className = "flex items-center gap-1";
+        d.innerHTML = `<div class="legend-dot ${catClass[k]}"></div><span style="color:#000000;font-size:11px">${v}</span>`;
+        legend.appendChild(d);
+      });
+
+      function showDetail(el, cell) {
+        if (selectedEl === cell) {
+          closeDetail();
+          return;
+        }
+        if (selectedEl) selectedEl.classList.remove("selected");
+        selectedEl = cell;
+        cell.classList.add("selected");
+
+        panel.className = `detail-panel open rounded-xl p-6 mx-auto max-w-2xl ${catBg[el.cat]}`;
+        content.innerHTML = `
+            <div class="flex gap-6 items-start flex-wrap">
+                <div class="flex-shrink-0 w-24 h-24 rounded-lg ${catClass[el.cat]} flex items-center justify-center">
+                    <span class="mono text-4xl font-bold">${el.sym}</span>
+                </div>
+                <div class="flex-1 min-w-[200px]">
+                    <h3 class="text-2xl font-bold text-gray-900">${el.name} <span class="text-base font-normal text-gray-700">#${el.z}</span></h3>
+                    <p class="text-sm text-gray-600 mt-1">${el.desc}</p>
+                    <div class="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 text-sm">
+                        <div><span class="text-gray-500">원자량</span><br><span class="text-gray-900 font-medium">${el.mass}</span></div>
+                        <div><span class="text-gray-500">상태</span><br><span class="text-gray-900 font-medium">${el.phase}</span></div>
+                        <div><span class="text-gray-500">분류</span><br><span class="text-gray-900 font-medium">${catNames[el.cat]}</span></div>
+                        <div><span class="text-gray-500">발견년도</span><br><span class="text-gray-900 font-medium">${el.yr || "Ancient"}</span></div>
+                        <div class="col-span-2"><span class="text-gray-500">전자배치</span><br><span class="text-gray-900 font-medium mono text-xs">${el.ec}</span></div>
+                    </div>
+                </div>
+            </div>`;
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function closeDetail() {
+        panel.classList.remove("open");
+        if (selectedEl) {
+          selectedEl.classList.remove("selected");
+          selectedEl = null;
+        }
+      }
+
+      document
+        .getElementById("close-detail")
+        .addEventListener("click", closeDetail);
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주기율표 외우기 게임 by 태영샘</title>
+  <style>
+    body {
+      font-family: 'Arial';
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: auto;
+      max-width: 100%;
+    }
+
+    td, th {
+      border: 1px solid #ccc;
+      width: 5vw;
+      height: 5vw;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 1.5vw;
+      min-width: 30px;
+      min-height: 30px;
+    }
+
+    td.empty {
+      background-color: #f9f9f9;
+    }
+
+    td.selected {
+      background-color: #a1c4fd;
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .controls button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: white;
+    }
+
+    .controls button:hover {
+      background-color: #0056b3;
+    }
+
+    @media (max-width: 600px) {
+      td, th {
+        font-size: 3.5vw;
+        width: 11vw;
+        height: 11vw;
+      }
+
+      .controls button {
+        flex: 1 1 40%;
+        font-size: 0.9rem;
+      }
+    }
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+  <h1>주기율표 외우기 게임</h1>
+  <table id="periodic-table"></table>
+
+  <div class="controls">
+    <button onclick="play()" title="단축키: 스페이스바, →">플레이</button>
+    <button onclick="toggleInfo('name')">원소</button>
+    <button onclick="toggleInfo('number')">원자번호</button>
+    <button onclick="toggleInfo('symbol')">원소기호</button>
+  </div>
+
+  <script>
+    const elements = [
+      { row: 1, col: 1, name: '수소', symbol: 'H', number: 1 },
+      { row: 1, col: 18, name: '헬륨', symbol: 'He', number: 2 },
+      { row: 2, col: 1, name: '리튬', symbol: 'Li', number: 3 },
+      { row: 2, col: 2, name: '베릴륨', symbol: 'Be', number: 4 },
+      { row: 2, col: 13, name: '붕소', symbol: 'B', number: 5 },
+      { row: 2, col: 14, name: '탄소', symbol: 'C', number: 6 },
+      { row: 2, col: 15, name: '질소', symbol: 'N', number: 7 },
+      { row: 2, col: 16, name: '산소', symbol: 'O', number: 8 },
+      { row: 2, col: 17, name: '플루오린', symbol: 'F', number: 9 },
+      { row: 2, col: 18, name: '네온', symbol: 'Ne', number: 10 },
+      { row: 3, col: 1, name: '나트륨', symbol: 'Na', number: 11 },
+      { row: 3, col: 2, name: '마그네슘', symbol: 'Mg', number: 12 },
+      { row: 3, col: 13, name: '알루미늄', symbol: 'Al', number: 13 },
+      { row: 3, col: 14, name: '규소', symbol: 'Si', number: 14 },
+      { row: 3, col: 15, name: '인', symbol: 'P', number: 15 },
+      { row: 3, col: 16, name: '황', symbol: 'S', number: 16 },
+      { row: 3, col: 17, name: '염소', symbol: 'Cl', number: 17 },
+      { row: 3, col: 18, name: '아르곤', symbol: 'Ar', number: 18 },
+      { row: 4, col: 1, name: '칼륨', symbol: 'K', number: 19 },
+      { row: 4, col: 2, name: '칼슘', symbol: 'Ca', number: 20 },
+    ];
+
+    let table = document.getElementById('periodic-table');
+    let selectedIndex = -1;
+    let shownType = null;
+    let usedIndices = [];
+
+    function buildTable() {
+      for (let r = 0; r <= 4; r++) {
+        let row = document.createElement('tr');
+        for (let c = 0; c <= 18; c++) {
+          if (c >= 3 && c <= 12) continue; // 열 번호 3~12 건너뛰기
+          let cell = document.createElement(r === 0 || c === 0 ? 'th' : 'td');
+          if (r === 0 && c > 0) cell.innerText = c;
+          else if (c === 0 && r > 0) cell.innerText = r;
+          else if (r > 0 && c > 0) cell.className = 'empty';
+          row.appendChild(cell);
+        }
+        table.appendChild(row);
+      }
+    }
+
+    function clearSelection() {
+      let allCells = table.querySelectorAll('td');
+      allCells.forEach(td => {
+        td.classList.remove('selected');
+        td.innerText = '';
+      });
+    }
+
+    function play() {
+      clearSelection();
+      if (usedIndices.length === elements.length) usedIndices = [];
+
+      let remaining = elements.map((_, i) => i).filter(i => !usedIndices.includes(i));
+      let randomIdx = remaining[Math.floor(Math.random() * remaining.length)];
+      selectedIndex = randomIdx;
+      usedIndices.push(randomIdx);
+
+      let el = elements[randomIdx];
+      let cell = table.rows[el.row].cells.item(getVisibleColumnIndex(el.col));
+      cell.classList.add('selected');
+      if (shownType) toggleInfo(shownType); // 초기화
+    }
+
+    function toggleInfo(type) {
+      if (selectedIndex === -1) return;
+      let el = elements[selectedIndex];
+      let cell = table.rows[el.row].cells.item(getVisibleColumnIndex(el.col));
+      if (shownType === type) {
+        cell.innerText = '';
+        shownType = null;
+      } else {
+        cell.innerText = type === 'name' ? el.name : type === 'number' ? el.number : el.symbol;
+        shownType = type;
+      }
+    }
+
+    function getVisibleColumnIndex(actualCol) {
+      if (actualCol <= 2) return actualCol;
+      if (actualCol >= 13) return actualCol - 10;
+      return -1;
+    }
+
+    // 단축키: 스페이스바 또는 오른쪽 화살표 → 플레이
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' && e.key !== ' ' && e.key !== 'ArrowRight') return;
+      if (e.repeat || e.isComposing) return;           // 꾹 누르고 있을 때 연속 실행 방지
+      if (e.ctrlKey || e.altKey || e.metaKey) return;  // 브라우저 단축키는 그대로 둠
+      e.preventDefault();                              // 페이지 스크롤 방지
+      // 버튼에 포커스가 남아 있으면 스페이스바가 그 버튼까지 눌러 버리므로 포커스를 뺀다
+      if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+      play();
+    });
+
+    buildTable();
+  </script>
+  <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+</body>
+</html>

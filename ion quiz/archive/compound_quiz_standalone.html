@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>화합물 암기 테스트 by 태영샘</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --col1: 35%;
+        --col2: 65%;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR",
+          Arial, sans-serif;
+        padding: 20px;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-size: 22px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .controls > * {
+        font-size: 14px;
+      }
+
+      /* Buttons */
+      button {
+        padding: 8px 12px;
+        border: none; /* no border */
+        border-radius: 8px;
+        cursor: pointer;
+        background: #4caf50; /* base color */
+        color: white; /* white text */
+        font-weight: 500;
+        transition: background 0.2s ease;
+      }
+      button:hover {
+        background: #45a049;
+      }
+
+      select {
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background: #fafafa;
+      }
+
+      #quiz-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        table-layout: fixed;
+      }
+      #quiz-table th,
+      #quiz-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        vertical-align: middle;
+      }
+      #quiz-table th {
+        background: #f7f7f7;
+      }
+      #quiz-table th:first-child,
+      #quiz-table td:first-child {
+        width: var(--col1);
+        text-align: center;
+      }
+      #quiz-table th:last-child,
+      #quiz-table td:last-child {
+        width: var(--col2);
+        text-align: left;
+      }
+
+      sub,
+      sup {
+        font-size: 0.75em;
+      }
+      footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 13px;
+        color: #666;
+      }
+
+      @media print {
+        body {
+          padding: 0;
+        }
+        .controls {
+          display: none !important;
+        }
+        #quiz-table th,
+        #quiz-table td {
+          border-color: #000;
+        }
+        #quiz-table {
+          border: 2px solid #000;
+        }
+        footer {
+          position: fixed;
+          bottom: 10px;
+          left: 0;
+          right: 0;
+        }
+      }
+      /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+      .br-header {
+        display: flex;
+        justify-content: space-between;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0 0 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+    <h1>화합물 암기 테스트</h1>
+
+    <div class="controls">
+      <label for="mode">문제 유형:</label>
+      <select id="mode" title="표시 형식 선택">
+        <option value="name" selected>이름 제시 → 화합물식</option>
+        <option value="formula">화합물식 제시 → 이름</option>
+      </select>
+      <button id="shuffleBtn" type="button">섞기</button>
+      <button id="printBtn" type="button" onclick="window.print()">인쇄</button>
+    </div>
+
+    <div id="quiz-table-container"></div>
+
+    <footer>바른과학 © brscience.kr</footer>
+
+    <script>
+      // ===== 내장 화합물 데이터 (CSV에서 내장) =====
+      const COMPOUNDS = [
+        { formula: "H2", name: "수소 분자" },
+        { formula: "O2", name: "산소 분자" },
+        { formula: "H2O", name: "물" },
+        { formula: "HCl", name: "염화수소" },
+        { formula: "CO2", name: "이산화탄소" },
+        { formula: "NH3", name: "암모니아" },
+        { formula: "CH4", name: "메테인" },
+        { formula: "H2O2", name: "과산화수소" },
+        { formula: "NaCl", name: "염화나트륨" },
+        { formula: "KOH", name: "수산화칼륨" },
+        { formula: "CuSO4", name: "황산구리(II)" },
+        { formula: "MgO", name: "산화마그네슘" },
+        { formula: "CaCl2", name: "염화칼슘" },
+        { formula: "AlCl3", name: "염화알루미늄" },
+        { formula: "Na2CO3", name: "탄산나트륨" },
+        { formula: "Al2O3", name: "산화알루미늄" },
+      ];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      // 화합물식: 숫자를 아래첨자로 변환 (예: H2O -> H<sub>2</sub>O)
+      function formatFormula(formula) {
+        let f = (formula || "").trim();
+        // 원소/닫는괄호 뒤의 숫자 => 아래첨자
+        f = f.replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>");
+        return f;
+      }
+
+      function buildTable(mode = "formula") {
+        const data = COMPOUNDS.slice();
+        shuffle(data);
+
+        let thead = "";
+        let rows = "";
+
+        if (mode === "formula") {
+          thead =
+            "<tr><th>화합물식</th><th>화합물명 (정답을 적으세요)</th></tr>";
+          rows = data
+            .map(
+              (item) =>
+                "<tr><td>" +
+                formatFormula(item.formula) +
+                "</td><td></td></tr>",
+            )
+            .join("");
+        } else {
+          thead =
+            "<tr><th>화합물명</th><th>화합물식 (정답을 적으세요)</th></tr>";
+          rows = data
+            .map(
+              (item) => "<tr><td>" + (item.name || "") + "</td><td></td></tr>",
+            )
+            .join("");
+        }
+
+        const html = [
+          '<table id="quiz-table">',
+          "<thead>",
+          thead,
+          "</thead>",
+          "<tbody>",
+          rows,
+          "</tbody>",
+          "</table>",
+        ].join("");
+
+        document.getElementById("quiz-table-container").innerHTML = html;
+      }
+
+      const modeSelect = document.getElementById("mode");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+
+      modeSelect.addEventListener("change", () => buildTable(modeSelect.value));
+      shuffleBtn.addEventListener("click", () => buildTable(modeSelect.value));
+
+      buildTable(modeSelect.value);
+    </script>
+  </body>
+</html>

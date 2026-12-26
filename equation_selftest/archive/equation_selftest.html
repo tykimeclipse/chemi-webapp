@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화학반응식 암기테스트 by 태영샘</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 160px;
+      text-align: center;
+      background-color: #fff;
+    }
+
+    #container {
+      padding: 140px 20px 150px;
+    }
+
+    #question {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    #answer {
+      font-size: 2rem;
+      color: #006600;
+      min-height: 60px;
+      font-family: 'Courier New', monospace;
+      white-space: pre-line;
+      line-height: 1.8;
+      word-break: keep-all;
+      padding: 0 10px;
+    }
+
+    .button-container {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 10px 20px;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+
+    button {
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background-color: #26a69a;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #00897b;
+    }
+
+    @media (max-width: 900px) {
+      #question, #answer {
+        font-size: 1.25rem;
+      }
+
+      button {
+        font-size: 0.95rem;
+        padding: 10px 14px;
+      }
+
+      .button-container {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+    @media (max-width: 600px) {
+  .button-container {
+    top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex-direction: row;
+  }
+
+  .button-container button {
+    flex: 1 1 45%;
+    max-width: 45%;
+    min-width: 120px;
+    margin: 5px;
+  }
+
+  #container {
+    padding-top: 240px; /* 버튼이 최대 3줄일 때 본문이 가려지지 않도록 */
+  }
+}
+  </style>
+</head>
+<body>
+
+  <div id="container">
+    <div id="question">"플레이" 또는 "랜덤"을 눌러 퀴즈를 시작하세요</div>
+    <div id="answer"></div>
+    <div id="footer" style="margin-top: 40px; font-size: 0.9rem; color: #888;">바른과학 © brscience.kr</div>
+
+  </div>
+
+  <div class="button-container">
+    <button onclick="nextQuestion()">플레이</button>
+    <button onclick="nextRandomQuestion()">랜덤</button>
+    <button onclick="toggleReactants()">반응물</button>
+    <button onclick="toggleProducts()">생성물</button>
+    <button onclick="toggleNoCoeff()">계수 없이 보기</button>
+    <button onclick="toggleFull()">계수 포함 보기</button>
+  </div>
+
+  <script>
+    const quizData = [
+      { description: "물의 전기분해 반응", full: "2H2O → 2H2 + O2" },
+      { description: "광합성 반응", full: "6CO2 + 6H2O → C6H12O6 + 6O2" },
+      { description: "물의 합성 반응", full: "2H2 + O2 → 2H2O" },
+      { description: "메테인의 연소 반응", full: "CH4 + 2O2 → CO2 + 2H2O" },
+      { description: "탄산칼슘의 열분해 반응", full: "CaCO3 → CaO + CO2" },
+      { description: "암모니아 합성 반응", full: "N2 + 3H2 -> 2NH3" },
+      { description: "염화나트륨 합성 반응", full: "2Na + Cl2 ->2NaCl" },
+      { description: "마그네슘의 산화 반응", full: "2Mg + O2 -> 2MgO" },
+      { description: "과산화수소 분해 반응", full: "2H2O2 -> 2H2O + O2" },
+      { description: "수소 + 염소로 염산 합성 반응", full: "H2 + Cl2 -> 2HCl" },
+      { description: "산화칼슘과 물의 반응", full: "CaO + H2O -> Ca(OH)2" },
+      { description: "수산화칼슘과 이산화탄소의 반응", full: "Ca(OH)2 + CO2 -> CaCO3 + H2O" },
+      { description: "탄산수소나트륨의 열분해 반응", full: "2NaHCO3 -> Na2CO3 + CO2 + H2O" },
+      { description: "마그네슘과 염산의 반응", full: "Mg + 2HCl -> MgCl2 + H2" },
+      { description: "탄산칼슘과 염산의 반응", full: "CaCO3 + 2HCl -> CaCl2 + H2O + CO2" },
+      { description: "염산과 수산화나트륨의 중화반응", full: "HCl + NaOH -> NaCl + H2O" },
+      { description: "세포 호흡에서 포도당의 분해 반응", full: "C6H12O6 + 6O2 -> 6CO2 + 6H2O" },
+      { description: "염화나트륨과 질산은 반응", full: "NaCl + AgNO3 -> AgCl + NaNO3" },
+      { description: "철과 황의 반응", full: "Fe + S -> FeS" }
+    ];
+
+    let currentIndex = -1;
+    let randomQueue = [];
+    let randomIndex = -1;
+    let currentState = {
+      showReactants: false,
+      showProducts: false,
+      showNoCoeff: false,
+      showFull: false
+    };
+
+    function formatSubscripts(equation) {
+      return equation
+        .replace(/(\))(\d+)/g, (_, p, n) => p + "<sub>" + n + "</sub>")
+        .replace(/([A-Za-z])(\d+)/g, (_, e, n) => e + "<sub>" + n + "</sub>");
+    }
+
+    function removeCoefficients(equation) {
+      return equation.replace(/(^|\+|→|->)\s*\d+(?=[A-Z\(])/g, '$1 ');
+    }
+
+    function updateDisplay(text) {
+      document.getElementById("answer").innerHTML = formatSubscripts(text || "");
+    }
+
+    function nextQuestion() {
+      currentIndex = (currentIndex + 1) % quizData.length;
+      resetState();
+      document.getElementById("question").innerText = quizData[currentIndex].description;
+      updateDisplay("");
+    }
+
+    function nextRandomQuestion() {
+      if (randomQueue.length === 0) {
+        randomQueue = [...Array(quizData.length).keys()].sort(() => Math.random() - 0.5);
+        randomIndex = 0;
+      } else {
+        randomIndex = (randomIndex + 1) % randomQueue.length;
+      }
+      currentIndex = randomQueue[randomIndex];
+      resetState();
+      document.getElementById("question").innerText = quizData[currentIndex].description;
+      updateDisplay("");
+    }
+
+    function resetState() {
+      currentState = {
+        showReactants: false,
+        showProducts: false,
+        showNoCoeff: false,
+        showFull: false
+      };
+    }
+
+    function toggleReactants() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showReactants");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text = removeCoefficients(parts[0].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showReactants ? text : "");
+    }
+
+    function toggleProducts() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showProducts");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text = removeCoefficients(parts[1].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showProducts ? text : "");
+    }
+
+    function toggleNoCoeff() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showNoCoeff");
+      const text = removeCoefficients(quizData[currentIndex].full);
+      updateDisplay(currentState.showNoCoeff ? text : "");
+    }
+
+    function toggleFull() {
+      if (currentIndex === -1) return;
+      if (currentState.showFull) {
+        currentState = resetOtherStates("showNoCoeff");
+        const text = removeCoefficients(quizData[currentIndex].full);
+        updateDisplay(text);
+      } else {
+        currentState = resetOtherStates("showFull");
+        const text = quizData[currentIndex].full;
+        updateDisplay(text);
+      }
+    }
+
+    function resetOtherStates(activeKey) {
+      return {
+        showReactants: activeKey === "showReactants" ? !currentState.showReactants : false,
+        showProducts: activeKey === "showProducts" ? !currentState.showProducts : false,
+        showNoCoeff: activeKey === "showNoCoeff" ? !currentState.showNoCoeff : false,
+        showFull: activeKey === "showFull" ? !currentState.showFull : false
+      };
+    }
+  </script>
+</body>
+</html>

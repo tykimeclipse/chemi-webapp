@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>퀴즈 제출</title>
+  <style>
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+  <h2>즉석 퀴즈</h2>
+  <form id="quizForm">
+    <label>
+      이름: <input type="text" id="name" required />
+    </label><br><br>
+
+    <label>
+      객관식 보기 (예: A/B/C/D):
+      <input type="text" id="choice" required />
+    </label><br><br>
+
+    <label>
+      단답형 답변:
+      <input type="text" id="shortAnswer" required />
+    </label><br><br>
+
+    <button type="submit">제출</button>
+  </form>
+
+  <script type="module">
+    import { db } from './firebase-config.js';
+    import { ref, push } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    const form = document.getElementById('quizForm');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const choice = document.getElementById('choice').value;
+      const shortAnswer = document.getElementById('shortAnswer').value;
+
+      push(ref(db, 'answers'), {
+        name,
+        choice,
+        shortAnswer,
+        timestamp: Date.now()
+      });
+
+      form.reset();
+      alert("제출되었습니다!");
+    });
+  </script>
+  <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+</body>
+</html>

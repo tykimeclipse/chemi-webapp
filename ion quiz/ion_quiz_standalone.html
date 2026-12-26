@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>이온·화합물 암기 테스트 (Standalone)</title>
+    <style>
+      /* ===== A4 인쇄 전용 레이아웃 (반응형 아님) ===== */
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      :root {
+        --page-w: 210mm;
+        --page-h: 297mm;
+        --page-margin: 12mm;
+        --row-h: 13mm; /* 행 높이. 한 페이지에 안 들어가면 JS가 줄인다 */
+        --answer-color: #c62828;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px 0 40px;
+        background: #e9ecef;
+        color: #000;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR",
+          Arial, sans-serif;
+      }
+
+      /* ----- 화면 전용: 조작 버튼 ----- */
+      .controls {
+        width: var(--page-w);
+        margin: 0 auto 8px;
+        font-size: 14px;
+      }
+      .controls .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .controls .spacer {
+        flex: 1;
+      }
+      .controls label {
+        white-space: nowrap;
+      }
+      button,
+      select {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #4caf50;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      button.answer-print {
+        background: #d84315;
+      }
+      button.answer-print:hover {
+        background: #bf360c;
+      }
+      .note {
+        width: var(--page-w);
+        margin: 0 auto 12px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      /* ----- A4 용지 ----- */
+      .sheet {
+        width: var(--page-w);
+        min-height: var(--page-h);
+        margin: 0 auto;
+        padding: var(--page-margin);
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      }
+      .sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #000;
+      }
+      .sheet-header h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 10px;
+        padding: 1px 8px;
+        border: 2px solid var(--answer-color);
+        border-radius: 4px;
+        color: var(--answer-color);
+        font-size: 14px;
+        vertical-align: middle;
+      }
+      .student {
+        font-size: 13px;
+      }
+      .student .blank {
+        display: inline-block;
+        width: 18mm;
+        margin: 0 10px 0 4px;
+        border-bottom: 1px solid #000;
+      }
+      .student .blank.wide {
+        width: 34mm;
+        margin-right: 0;
+      }
+      .sheet:not(.answers) .badge {
+        display: none;
+      }
+      .sheet.answers .student {
+        visibility: hidden;
+      }
+
+      /* ----- 문항 묶음(이온 / 화합물) ----- */
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 6mm 0 2.5mm;
+        font-size: 15px;
+      }
+      .quiz-section:first-child .section-title {
+        margin-top: 4mm;
+      }
+      .section-title .instruction {
+        font-size: 13px;
+        font-weight: normal;
+        color: #333;
+      }
+
+      /* ----- 문제 표 ----- */
+      .quiz-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 2px solid #000;
+      }
+      .quiz-table th,
+      .quiz-table td {
+        border: 1px solid #000;
+        padding: 0 2mm;
+        text-align: center;
+        vertical-align: middle;
+      }
+      .quiz-table th {
+        height: 8mm;
+        background: #eee;
+        font-size: 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .quiz-table td {
+        position: relative;
+        height: var(--row-h);
+        font-size: 14px;
+      }
+      .quiz-table tr {
+        break-inside: avoid;
+      }
+      /* 쌍(문제+답) 사이 구분선 */
+      .quiz-table .pair-start {
+        border-left: 2px solid #000;
+      }
+      .quiz-table td.formula {
+        font-size: 16px;
+      }
+      .quiz-table td.answer {
+        color: var(--answer-color);
+        font-weight: 600;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .quiz-table .no {
+        position: absolute;
+        top: 1mm;
+        left: 1.2mm;
+        font-size: 9px;
+        font-weight: normal;
+        line-height: 1;
+        color: #777;
+      }
+      sub,
+      sup {
+        font-size: 0.7em;
+        line-height: 0;
+      }
+
+      footer {
+        margin-top: 6mm;
+        text-align: center;
+        font-size: 12px;
+        color: #666;
+      }
+
+      /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+      .br-header {
+        display: flex;
+        justify-content: space-between;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0 0 4mm;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #888;
+      }
+
+      @media print {
+        body {
+          padding: 0;
+          background: #fff;
+        }
+        .controls,
+        .note {
+          display: none !important;
+        }
+        .sheet {
+          width: auto;
+          min-height: 0;
+          padding: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <div class="row">
+        <select id="mode" title="문제 유형">
+          <option value="name" selected>이름 → 화학식</option>
+          <option value="formula">화학식 → 이름</option>
+        </select>
+        <label for="pairs-ion">이온</label>
+        <select id="pairs-ion" title="이온 표의 열 수">
+          <option value="2">4열</option>
+          <option value="3" selected>6열</option>
+        </select>
+        <label for="pairs-compound">화합물</label>
+        <select id="pairs-compound" title="화합물 표의 열 수">
+          <option value="2" selected>4열</option>
+          <option value="3">6열</option>
+        </select>
+        <button id="shuffleBtn" type="button">섞기</button>
+        <label><input type="checkbox" id="showAnswers" /> 정답 보기</label>
+        <span class="spacer"></span>
+        <button id="printTestBtn" type="button">테스트지 인쇄</button>
+        <button id="printAnswerBtn" type="button" class="answer-print">
+          정답지 인쇄
+        </button>
+      </div>
+    </div>
+    <div class="note">
+      * 아래는 A4 미리보기입니다. 인쇄할 때 위의 버튼과 안내 문구는 숨겨집니다.
+      이온과 화합물이 A4 한 장에 들어가도록 행 높이가 자동으로 조절됩니다.
+      테스트지와 정답지는 같은 문제 순서로 인쇄되며, '섞기'를 누를 때만 순서가
+      바뀝니다.
+    </div>
+
+    <div class="sheet" id="sheet">
+      <div class="br-header">
+        <span>바른과학</span><span>brscience.kr</span>
+      </div>
+      <div class="sheet-header">
+        <h1>이온·화합물 암기 테스트<span class="badge">정답</span></h1>
+        <div class="student">
+          번호<span class="blank"></span>이름<span class="blank wide"></span>
+        </div>
+      </div>
+      <div id="sections"></div>
+      <footer>바른과학 © brscience.kr</footer>
+    </div>
+
+    <script>
+      // ===== 내장 데이터 =====
+      // 각 항목은 { formula: "화학식", name: "한글 이름" } 형식입니다.
+      // 필요 시 아래 배열만 수정하세요.
+
+      // 이온: 전하는 공백 뒤에 적습니다 (예: "SO4 2-")
+      const IONS = [
+        { formula: "H +", name: "수소 이온" },
+        { formula: "Na +", name: "나트륨 이온" },
+        { formula: "K +", name: "칼륨 이온" },
+        { formula: "Ca 2+", name: "칼슘 이온" },
+        { formula: "Mg 2+", name: "마그네슘 이온" },
+        { formula: "Al 3+", name: "알루미늄 이온" },
+        { formula: "NH4 +", name: "암모늄 이온" },
+        { formula: "Cu 2+", name: "구리(II) 이온" },
+        { formula: "Fe 2+", name: "철(II) 이온" },
+        { formula: "Ag +", name: "은 이온" },
+        { formula: "Cl -", name: "염화 이온" },
+        { formula: "I -", name: "아이오딘화 이온" },
+        { formula: "F -", name: "플루오린화 이온" },
+        { formula: "OH -", name: "수산화 이온" },
+        { formula: "NO3 -", name: "질산 이온" },
+        { formula: "SO4 2-", name: "황산 이온" },
+        { formula: "CO3 2-", name: "탄산 이온" },
+        { formula: "O 2-", name: "산화 이온" },
+        { formula: "S 2-", name: "황화 이온" },
+      ];
+
+      // 화합물
+      const COMPOUNDS = [
+        { formula: "H2", name: "수소 분자" },
+        { formula: "O2", name: "산소 분자" },
+        { formula: "H2O", name: "물" },
+        { formula: "HCl", name: "염화수소" },
+        { formula: "CO2", name: "이산화탄소" },
+        { formula: "NH3", name: "암모니아" },
+        { formula: "CH4", name: "메테인" },
+        { formula: "H2O2", name: "과산화수소" },
+        { formula: "NaCl", name: "염화나트륨" },
+        { formula: "KOH", name: "수산화칼륨" },
+        { formula: "CuSO4", name: "황산구리(II)" },
+        { formula: "MgO", name: "산화마그네슘" },
+        { formula: "CaCl2", name: "염화칼슘" },
+        { formula: "AlCl3", name: "염화알루미늄" },
+        { formula: "Na2CO3", name: "탄산나트륨" },
+        { formula: "Al2O3", name: "산화알루미늄" },
+      ];
+
+      // ===== 수식 포매터 =====
+      // 이온식: 아래첨자/위첨자 처리 + 불필요한 괄호 제거
+      function formatIonFormula(formula) {
+        let f = (formula || "").trim();
+        // (1) 원소 뒤/닫는 괄호 뒤의 숫자를 <sub>로
+        f = f.replace(/([A-Za-z\)]|^[A-Za-z])(\d+)/g, "$1<sub>$2</sub>");
+        // (2) 공백 뒤에 오는 전하부호(숫자+/- 또는 단독 +/-)를 <sup>로
+        f = f.replace(/\s*(\d*[\+\-]+)/g, "<sup>$1</sup>");
+        // (3) 괄호 제거 (필요 시)
+        f = f.replace(/[()]/g, "");
+        return f;
+      }
+
+      // 화합물식: 원소/닫는 괄호 뒤의 숫자를 아래첨자로 (예: H2O → H<sub>2</sub>O)
+      function formatCompoundFormula(formula) {
+        return (formula || "")
+          .trim()
+          .replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>");
+      }
+
+      // ===== 문항 묶음 설정 =====
+      // width: 한 쌍(문제+답) 안에서 각 열이 차지하는 비율(%)
+      // pairs: 한 줄의 (문제, 답) 쌍 수 (2 → 4열, 3 → 6열). 화면의 '열 구성'으로 바뀜
+      const SECTIONS = [
+        {
+          title: "이온",
+          items: IONS,
+          format: formatIonFormula,
+          label: { name: "이온명", formula: "이온식" },
+          width: { name: 58, formula: 42 },
+          pairsSelect: "pairs-ion",
+          pairs: 3,
+          order: [],
+        },
+        {
+          title: "화합물",
+          items: COMPOUNDS,
+          format: formatCompoundFormula,
+          label: { name: "화합물명", formula: "화합물식" },
+          width: { name: 55, formula: 45 },
+          pairsSelect: "pairs-compound",
+          pairs: 2,
+          order: [],
+        },
+      ];
+
+      const state = {
+        mode: "name", // "name": 이름 제시 → 화학식 쓰기, "formula": 화학식 제시 → 이름 쓰기
+        showAnswers: false,
+      };
+
+      // ===== 유틸 =====
+      // 배열 셔플 (Fisher-Yates)
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function otherKey(key) {
+        return key === "name" ? "formula" : "name";
+      }
+
+      function cellText(sec, item, key) {
+        return key === "formula" ? sec.format(item.formula) : item.name || "";
+      }
+
+      function reshuffle() {
+        SECTIONS.forEach((sec) => {
+          sec.order = sec.items.slice();
+          shuffle(sec.order);
+        });
+      }
+
+      // ===== 표 만들기 =====
+      // 번호는 묶음마다 1번부터, 세로로 이어진다: 첫 번째 쌍 열을 위에서 아래로 채운 뒤 다음 쌍 열로.
+      function buildTable(sec) {
+        const promptKey = state.mode;
+        const answerKey = otherKey(promptKey);
+        const pairs = sec.pairs;
+        const rows = Math.ceil(sec.order.length / pairs);
+
+        let cols = "";
+        let head = "";
+        for (let p = 0; p < pairs; p++) {
+          cols +=
+            '<col style="width:' +
+            sec.width[promptKey] / pairs +
+            '%">' +
+            '<col style="width:' +
+            sec.width[answerKey] / pairs +
+            '%">';
+          head +=
+            '<th class="pair-start">' +
+            sec.label[promptKey] +
+            "</th>" +
+            "<th>" +
+            sec.label[answerKey] +
+            "</th>";
+        }
+
+        let body = "";
+        for (let r = 0; r < rows; r++) {
+          body += "<tr>";
+          for (let p = 0; p < pairs; p++) {
+            const idx = p * rows + r;
+            const item = sec.order[idx];
+            if (!item) {
+              body += '<td class="pair-start"></td><td></td>';
+              continue;
+            }
+            body +=
+              '<td class="pair-start ' +
+              promptKey +
+              '">' +
+              '<span class="no">' +
+              (idx + 1) +
+              "</span>" +
+              cellText(sec, item, promptKey) +
+              "</td>";
+            body += state.showAnswers
+              ? '<td class="answer ' +
+                answerKey +
+                '">' +
+                cellText(sec, item, answerKey) +
+                "</td>"
+              : "<td></td>";
+          }
+          body += "</tr>";
+        }
+
+        return (
+          '<table class="quiz-table">' +
+          "<colgroup>" +
+          cols +
+          "</colgroup>" +
+          "<thead><tr>" +
+          head +
+          "</tr></thead>" +
+          "<tbody>" +
+          body +
+          "</tbody>" +
+          "</table>"
+        );
+      }
+
+      function buildSections() {
+        return SECTIONS.map((sec, i) => {
+          const shown = sec.label[state.mode];
+          const asked = sec.label[otherKey(state.mode)];
+          const html =
+            '<section class="quiz-section">' +
+            '<h2 class="section-title">' +
+            (i + 1) +
+            ". " +
+            sec.title +
+            '<span class="instruction">다음 ' +
+            shown +
+            "에 해당하는 " +
+            asked +
+            "을 쓰시오.</span>" +
+            "</h2>" +
+            buildTable(sec) +
+            "</section>";
+          return html;
+        }).join("");
+      }
+
+      // ===== A4 한 장 맞추기 =====
+      // 화면의 용지(.sheet)는 인쇄 영역과 폭이 같으므로, 화면에서 잰 높이로 인쇄 높이를 판단한다.
+      // 내용이 넘치면 넘친 만큼을 전체 행 수로 나눠 행 높이를 줄인다.
+      const PX_PER_MM = 96 / 25.4;
+      const PRINTABLE_H_MM = 297 - 2 * 12 - 4; // A4 높이 - 위아래 여백 - 안전 여유 4mm
+      const ROW_MAX_MM = 13;
+      const ROW_MIN_MM = 8;
+
+      function contentHeightMm(sheet) {
+        const top =
+          sheet.getBoundingClientRect().top +
+          parseFloat(getComputedStyle(sheet).paddingTop);
+        const bottom = sheet
+          .querySelector("footer")
+          .getBoundingClientRect().bottom;
+        return (bottom - top) / PX_PER_MM;
+      }
+
+      function fitToOnePage() {
+        const sheet = document.getElementById("sheet");
+        sheet.style.setProperty("--row-h", ROW_MAX_MM + "mm");
+        const overflow = contentHeightMm(sheet) - PRINTABLE_H_MM;
+        if (overflow <= 0) return;
+        const totalRows = SECTIONS.reduce(
+          (n, sec) => n + Math.ceil(sec.order.length / sec.pairs),
+          0,
+        );
+        const rowH = Math.max(ROW_MIN_MM, ROW_MAX_MM - overflow / totalRows);
+        sheet.style.setProperty("--row-h", rowH.toFixed(2) + "mm");
+      }
+
+      function render() {
+        document
+          .getElementById("sheet")
+          .classList.toggle("answers", state.showAnswers);
+        document.getElementById("sections").innerHTML = buildSections();
+        fitToOnePage();
+      }
+
+      // ===== 초기화 및 이벤트 =====
+      const modeSelect = document.getElementById("mode");
+      const answersCheckbox = document.getElementById("showAnswers");
+
+      function setShowAnswers(value) {
+        state.showAnswers = value;
+        answersCheckbox.checked = value;
+        render();
+      }
+
+      modeSelect.addEventListener("change", () => {
+        state.mode = modeSelect.value;
+        render();
+      });
+      SECTIONS.forEach((sec) => {
+        const select = document.getElementById(sec.pairsSelect);
+        select.addEventListener("change", () => {
+          sec.pairs = Number(select.value);
+          render();
+        });
+      });
+      answersCheckbox.addEventListener("change", () =>
+        setShowAnswers(answersCheckbox.checked),
+      );
+      document.getElementById("shuffleBtn").addEventListener("click", () => {
+        reshuffle();
+        render();
+      });
+
+      // 인쇄 버튼: 해당 버전으로 바꿔 인쇄한 뒤, 화면은 원래 보던 상태로 되돌린다.
+      let restoreAfterPrint = null;
+      function printSheet(withAnswers) {
+        const previous = state.showAnswers;
+        setShowAnswers(withAnswers);
+        restoreAfterPrint = () => setShowAnswers(previous);
+        window.print();
+      }
+      window.addEventListener("afterprint", () => {
+        if (restoreAfterPrint) {
+          restoreAfterPrint();
+          restoreAfterPrint = null;
+        }
+      });
+      document
+        .getElementById("printTestBtn")
+        .addEventListener("click", () => printSheet(false));
+      document
+        .getElementById("printAnswerBtn")
+        .addEventListener("click", () => printSheet(true));
+
+      // 첫 렌더: 브라우저가 새로고침 때 복원한 선택값이 있으면 그대로 따른다.
+      state.mode = modeSelect.value;
+      state.showAnswers = answersCheckbox.checked;
+      SECTIONS.forEach((sec) => {
+        sec.pairs = Number(document.getElementById(sec.pairsSelect).value);
+      });
+      reshuffle();
+      render();
+    </script>
+  </body>
+</html>

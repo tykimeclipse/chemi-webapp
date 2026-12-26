@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:title" content="화학반응식(중등) 암기 테스트 | by 태영샘">
+  <meta property="og:description" content="셀프 테스트를 해 보아요~">
+  <meta property="og:image" content="https://nomadnow1.mycafe24.com/high/images/equation_selftest.png">
+  <meta property="og:url" content="https://nomadnow1.mycafe24.com/equation_selftest_mid.html">
+  <meta property="og:type" content="website">
+  <title>화학반응식 암기테스트 by 태영샘</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --surface2: #1c2230;
+      --border:   #2a3444;
+      --accent:   #ff6b35;
+      --accent2:  #ffa552;
+      --text:     #e6edf3;
+      --text-sub: #8b949e;
+      --answer:   #58d9a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(255,107,53,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 35% at 80% 80%, rgba(88,217,168,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── 툴바: 버튼만 ── */
+    .toolbar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      letter-spacing: 0.02em;
+    }
+    .btn:hover { border-color: #4a5568; background: #252d3d; }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+    /* ── 스톱워치 블록: 툴바 바로 아래 중앙 고정 ── */
+    .stopwatch-block {
+      position: fixed;
+      top: 0;              /* JS로 동적 설정 */
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(13,17,23,0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 16px 16px;
+      padding: 8px 18px 10px;
+      transition: top 0.15s ease;
+    }
+
+    .stopwatch-canvas {
+      display: block;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.7));
+    }
+
+    /* 디지털 타이머: 00:00.0 (분:초.1/10초, 테스트 전체 시간) */
+    .sw-digital {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── 메인 콘텐츠 ── */
+    #container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      /* 툴바(~62px) + 시계블록(~180px) + 여백. 아래 여백은 노트북 한 화면에 들어가도록 작게 */
+      padding: 280px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.45);
+    }
+
+    #badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: rgba(255,107,53,0.12);
+      border: 1px solid rgba(255,107,53,0.28);
+      border-radius: 20px;
+      padding: 4px 14px;
+      display: none;
+    }
+
+    #question {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .divider {
+      width: 44px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .divider.visible { opacity: 1; }
+
+    #answer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--answer);
+      min-height: 52px;
+      line-height: 1.7;
+      text-align: center;
+      word-break: keep-all;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+    #answer.fade { opacity: 0; }
+
+    sub, sup {
+      font-size: 0.62em;
+      line-height: 0;
+    }
+
+    #footer {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── 반응형 ── */
+    @media (max-width: 640px) {
+      .toolbar { padding: 10px 10px; gap: 6px; }
+      .btn { font-size: 0.8rem; padding: 7px 11px; }
+      #container { padding-top: 260px; }
+      .card { padding: 24px 16px; gap: 18px; }
+      #question { font-size: 1.15rem; }
+      #answer   { font-size: 1.35rem; }
+    }
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+    .toolbar .br-header {
+      flex-basis: 100%;
+      margin: -4px 0 0;
+      color: var(--text-sub);
+    }
+
+    /* ── 테스트 종료 버튼 / 안내 ── */
+    #notice {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--accent2);
+      text-align: center;
+    }
+    #notice:empty { display: none; }   /* 안내가 없을 때는 자리를 차지하지 않음 */
+    .btn-end {
+      margin-top: 16px;
+      padding: 10px 28px;
+      font-size: 0.95rem;
+      background: transparent;
+      border-color: #e5534b;
+      color: #ff7b72;
+    }
+    .btn-end:hover { background: rgba(229,83,75,0.12); border-color: #ff7b72; }
+    .btn-end:disabled { opacity: 0.35; cursor: default; transform: none; background: transparent; }
+
+    /* ── 결과 화면 (테스트 종료 후) ── */
+    #result-view { display: none; }
+    body.view-result .toolbar,
+    body.view-result .stopwatch-block,
+    body.view-result #container { display: none; }
+    body.view-result #result-view {
+      display: block;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      padding: 16px 24px 60px;
+    }
+    #result-view .br-header { color: var(--text-sub); margin-bottom: 18px; }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .result-head h1 { font-size: 1.35rem; }
+    .result-name { font-size: 0.9rem; color: var(--text-sub); white-space: nowrap; }
+    .result-name .blank {
+      display: inline-block;
+      width: 120px;
+      margin-left: 6px;
+      border-bottom: 1px solid var(--text-sub);
+    }
+    .result-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .result-summary { font-size: 0.95rem; color: var(--text-sub); }
+    .result-summary strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .result-actions { display: flex; gap: 8px; }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .result-table th,
+    .result-table td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .result-table th { background: var(--surface2); font-weight: 600; }
+    .result-table td { background: var(--surface); }
+    .result-table .no { width: 4em; text-align: center; color: var(--text-sub); white-space: nowrap; }
+    .result-table .eq { font-family: 'JetBrains Mono', monospace; color: var(--answer); white-space: nowrap; }
+    .result-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+    @media (max-width: 640px) {
+      body.view-result #result-view { padding: 12px 10px 40px; }
+      .result-head h1 { font-size: 1.1rem; }
+      .result-table { font-size: 0.82rem; }
+      .result-table th, .result-table td { padding: 6px 6px; }
+      .result-table .eq { white-space: normal; }
+    }
+
+    /* ── 결과 화면 인쇄: 흰 바탕·검은 글씨, 버튼 숨김 ── */
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      body.view-result { display: block; min-height: 0; background: #fff; color: #000; }
+      body.view-result::before { display: none; }
+      body.view-result #result-view { max-width: none; padding: 0; }
+      body.view-result .result-actions { display: none; }
+      body.view-result .result-head { border-bottom-color: #000; }
+      body.view-result .result-name,
+      body.view-result .result-summary { color: #000; }
+      body.view-result .result-name .blank { border-bottom-color: #000; }
+      body.view-result .result-summary strong { color: #000; }
+      /* 30문항이 A4 한 장에 들어가도록 행 높이를 줄임 */
+      body.view-result .result-table { font-size: 10pt; line-height: 1.3; }
+      body.view-result .result-table th,
+      body.view-result .result-table td { border-color: #000; color: #000; background: #fff; padding: 1.2mm 3mm; }
+      body.view-result .result-table .no { padding: 1.2mm 1mm; }
+      body.view-result .result-table th { background: #eee; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body.view-result .result-table tr { break-inside: avoid; }
+      body.view-result #result-view .br-header,
+      body.view-result .result-footer { color: #666; }
+
+      /* 테스트 인쇄: 반응식은 그리지 않고(칸은 남겨 답을 쓰게) 반응명만, 제목의 '결과'와 기록 줄도 숨김 */
+      body.view-result.print-test .eq-text { visibility: hidden; }
+      body.view-result.print-test .title-result,
+      body.view-result.print-test .result-summary { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 버튼 툴바 -->
+  <div class="toolbar">
+    <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+    <button class="btn btn-primary" onclick="nextQuestion()" title="단축키: 스페이스바">▶ 다음 문제</button>
+    <button class="btn" onclick="toggleReactants()">반응물</button>
+    <button class="btn" onclick="toggleProducts()">생성물</button>
+    <button class="btn" onclick="toggleNoCoeff()">계수 없이</button>
+    <button class="btn" onclick="toggleFull()">계수 포함</button>
+  </div>
+
+  <!-- 스톱워치 블록 (툴바 바로 아래) -->
+  <div class="stopwatch-block">
+    <canvas id="stopwatch" class="stopwatch-canvas" width="140" height="140"></canvas>
+    <span class="sw-digital" id="swDigital">00:00.0</span>
+  </div>
+
+  <!-- 문제 카드 -->
+  <div id="container">
+    <div class="card">
+      <span id="badge"></span>
+      <div id="question">▶ 다음 문제를 눌러 시작하세요</div>
+      <div class="divider" id="divider"></div>
+      <div id="answer"></div>
+    </div>
+    <div id="notice"></div>
+    <button class="btn btn-end" id="endBtn" onclick="endTest()" disabled>■ 테스트 종료</button>
+    <div id="footer">바른과학 © brscience.kr</div>
+  </div>
+
+  <!-- 결과 화면: 테스트 종료 후 푼 순서대로 반응식 목록 -->
+  <div id="result-view">
+    <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+    <div class="result-head">
+      <h1>화학반응식 암기 테스트<span class="title-result"> 결과</span></h1>
+      <div class="result-name">이름<span class="blank"></span></div>
+    </div>
+    <div class="result-bar">
+      <div class="result-summary" id="resultSummary"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" onclick="window.print()">인쇄</button>
+        <button class="btn btn-primary" onclick="printTestSheet()" title="반응식 칸을 비우고 반응명만 인쇄">테스트 인쇄</button>
+        <button class="btn" onclick="goBack()">돌아가기</button>
+      </div>
+    </div>
+    <table class="result-table">
+      <thead><tr><th class="no">번호</th><th>반응식 명칭</th><th>화학 반응식</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+    <div class="result-footer">바른과학 © brscience.kr</div>
+  </div>
+
+  <script>
+    // ═══ 중3 노트필기(1단원 화학반응의 규칙성)에 나오는 반응식만 출제 ═══
+    // 문구와 반응식은 노트에 적힌 그대로입니다. 노트를 고치면 여기도 같이 고쳐 주세요.
+    const quizData = [
+      // 노트 8~9쪽 반응식 정리표
+      { description: "물의 생성",                       full: "2H2 + O2 → 2H2O" },
+      { description: "암모니아의 생성",                 full: "N2 + 3H2 → 2NH3" },
+      { description: "메테인의 연소",                   full: "CH4 + 2O2 → CO2 + 2H2O" },
+      { description: "과산화 수소의 분해",              full: "2H2O2 → 2H2O + O2" },
+      { description: "탄산 칼슘과 묽은 염산",           full: "CaCO3 + 2HCl → CaCl2 + CO2 + H2O" },
+      { description: "탄산 나트륨과 염화 칼슘",         full: "Na2CO3 + CaCl2 → 2NaCl + CaCO3" },
+      { description: "구리의 산화",                     full: "2Cu + O2 → 2CuO" },
+      { description: "마그네슘의 연소",                 full: "2Mg + O2 → 2MgO" },
+      { description: "마그네슘과 묽은 염산",            full: "Mg + 2HCl → MgCl2 + H2" },
+      { description: "염화 수소의 생성",                full: "H2 + Cl2 → 2HCl" },
+      { description: "탄산수소 나트륨과 식초 속 아세트산", full: "NaHCO3 + CH3COOH → CH3COONa + CO2 + H2O" },
+      { description: "석회수와 이산화 탄소",            full: "Ca(OH)2 + CO2 → CaCO3 + H2O" },
+      { description: "탄소의 완전 연소",                full: "C + O2 → CO2" },
+      { description: "물의 전기 분해",                  full: "2H2O → 2H2 + O2" },
+      { description: "일산화 탄소의 연소",              full: "2CO + O2 → 2CO2" },
+      { description: "산화 마그네슘과 묽은 염산",       full: "MgO + 2HCl → MgCl2 + H2O" },
+      { description: "산화 철(Ⅲ)과 일산화 탄소",        full: "Fe2O3 + 3CO → 2Fe + 3CO2" },
+      { description: "이산화 질소의 생성",              full: "N2 + 2O2 → 2NO2" },
+      { description: "산화 칼슘과 물",                  full: "CaO + H2O → Ca(OH)2" },
+      { description: "탄산수소 나트륨의 열분해",        full: "2NaHCO3 → Na2CO3 + CO2 + H2O" },
+      { description: "수산화 바륨과 염화 암모늄",       full: "Ba(OH)2 + 2NH4Cl → BaCl2 + 2NH3 + 2H2O" },
+      { description: "염화 나트륨과 질산 은",           full: "NaCl + AgNO3 → AgCl + NaNO3" },
+      { description: "아이오딘화 칼륨과 질산 은",       full: "KI + AgNO3 → AgI + KNO3" },
+      { description: "황산 나트륨과 염화 바륨",         full: "Na2SO4 + BaCl2 → BaSO4 + 2NaCl" },
+      { description: "아이오딘화 칼륨과 질산 납(Ⅱ)",    full: "2KI + Pb(NO3)2 → PbI2 + 2KNO3" },
+      { description: "아연과 묽은 염산",                full: "Zn + 2HCl → ZnCl2 + H2" },
+      { description: "탄산 나트륨과 묽은 염산",         full: "Na2CO3 + 2HCl → 2NaCl + H2O + CO2" },
+      // 노트 7쪽 탄화수소의 연소 반응 (메테인은 위 정리표와 같은 식이라 한 번만 넣음)
+      { description: "에테인의 연소",                   full: "2C2H6 + 7O2 → 4CO2 + 6H2O" },
+      { description: "프로페인의 연소",                 full: "C3H8 + 5O2 → 3CO2 + 4H2O" },
+      { description: "뷰테인의 연소",                   full: "2C4H10 + 13O2 → 8CO2 + 10H2O" },
+
+      // ── 노트에 없는 반응 (출제하지 않음) ──
+    //{ description: "광합성 반응",                     full: "6CO2 + 6H2O → C6H12O6 + 6O2" },
+    //{ description: "탄산칼슘의 열분해 반응",          full: "CaCO3 → CaO + CO2" },
+    //{ description: "염화나트륨 합성 반응",            full: "2Na + Cl2 -> 2NaCl" },
+    //{ description: "염산과 수산화나트륨의 중화반응",  full: "HCl + NaOH -> NaCl + H2O" },
+    //{ description: "세포 호흡에서 포도당의 분해 반응", full: "C6H12O6 + 6O2 -> 6CO2 + 6H2O" },
+    //{ description: "철과 황의 합성반응",              full: "Fe + S -> FeS" },
+    //{ description: "에탄올의 연소 반응",              full: "C2H5OH + 3O2 -> 2CO2 + 3H2O" },
+    //{ description: "철의 산화로 산화철(II) 생성반응", full: "2Fe + O2 -> 2FeO" },
+    ];
+
+    const TOTAL = quizData.length;
+
+    let currentIndex = -1;
+    let solvedCount  = 0;
+    let randomBag    = [];
+    let currentState = {
+      showReactants: false, showProducts: false,
+      showNoCoeff:   false, showFull:     false
+    };
+
+    // ── 랜덤 뽑기 ──
+    function pickRandom() {
+      if (randomBag.length === 0)
+        randomBag = [...Array(TOTAL).keys()].sort(() => Math.random() - 0.5);
+      let next = randomBag.shift();
+      if (next === currentIndex && randomBag.length > 0) {
+        randomBag.push(next);
+        next = randomBag.shift();
+      }
+      return next;
+    }
+
+    // ── 테스트 진행 ──
+    // 시간은 첫 '다음 문제'부터 '테스트 종료'까지 이어서 잰다 (문제마다 리셋하지 않음).
+    let testOrder = [];     // 이번 테스트에서 나온 문제 번호, 나온 순서대로
+    let testEnded = false;
+    let endedAt   = null;   // 테스트 종료 시각 (결과 화면에 표시)
+
+    const endBtn = document.getElementById("endBtn");
+    const notice = document.getElementById("notice");
+
+    function startNewTest() {
+      currentIndex = -1;
+      solvedCount  = 0;
+      randomBag    = [];
+      testOrder    = [];
+      testEnded    = false;
+      endedAt      = null;
+      endBtn.textContent = "■ 테스트 종료";
+      notice.textContent = "";
+      startStopwatch();
+    }
+
+    function nextQuestion() {
+      // 처음 시작할 때, 또는 종료 후 돌아와서 다시 누르면 새 테스트
+      if (testEnded || !swRunning) startNewTest();
+      if (solvedCount >= TOTAL) {
+        notice.textContent = `${TOTAL}문제를 모두 풀었습니다. 아래 '테스트 종료' 버튼을 누르세요.`;
+        return;
+      }
+      currentIndex = pickRandom();
+      solvedCount++;
+      testOrder.push(currentIndex);
+      resetState();
+      const badge = document.getElementById("badge");
+      badge.style.display = "inline-block";
+      badge.textContent = `풀이 ${solvedCount} / ${TOTAL}`;
+      document.getElementById("question").innerText = quizData[currentIndex].description;
+      updateDisplay("");
+      endBtn.disabled = false;
+    }
+
+    function endTest() {
+      if (testOrder.length === 0) return;
+      if (!testEnded) {
+        stopStopwatch();
+        testEnded = true;
+        endedAt   = new Date();
+        endBtn.textContent = "결과 다시 보기";
+        notice.textContent =
+          `테스트가 끝났습니다 (걸린 시간 ${formatTime(elapsedMs())}). '다음 문제'를 누르면 새 테스트를 시작합니다.`;
+      }
+      renderResults();
+      showResultView();
+    }
+
+    // ── 결과 화면 ──
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function renderResults() {
+      const d = endedAt;
+      const date = `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      document.getElementById("resultSummary").innerHTML =
+        `${date} · 풀이 ${testOrder.length} / ${TOTAL} · 걸린 시간 <strong>${formatTime(elapsedMs())}</strong>`;
+      document.getElementById("resultBody").innerHTML = testOrder.map((qi, i) =>
+        `<tr><td class="no">${i + 1}</td><td>${quizData[qi].description}</td>` +
+        `<td class="eq"><span class="eq-text">${formatChemical(quizData[qi].full)}</span></td></tr>`
+      ).join("");
+    }
+
+    // 결과 화면은 같은 페이지 안에서 화면만 바꾼다. 휴대폰 '뒤로' 버튼으로도 테스트 화면으로 돌아오도록 기록을 남긴다.
+    function showResultView() {
+      if (!document.body.classList.contains("view-result")) {
+        history.pushState({ view: "result" }, "");
+      }
+      document.body.classList.add("view-result");
+      window.scrollTo(0, 0);
+    }
+
+    function showTestView() {
+      document.body.classList.remove("view-result");
+      adjustLayout();
+      window.scrollTo(0, 0);
+    }
+
+    function goBack() {
+      if (history.state && history.state.view === "result") history.back();  // popstate에서 테스트 화면으로
+      else showTestView();
+    }
+
+    // 단축키: 스페이스바 → 다음 문제 (반응물·계수 포함 등 다른 버튼을 누른 뒤에도 항상 '다음 문제')
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" && e.key !== " ") return;
+      if (document.body.classList.contains("view-result")) return;  // 결과 화면에서는 평소처럼 스크롤
+      if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;  // 꾹 누름·조합키 무시
+      e.preventDefault();  // 화면 스크롤 방지
+      // 마지막으로 누른 버튼에 포커스가 남아 있으면 스페이스바가 그 버튼을 누르므로 포커스를 뺀다
+      if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+      nextQuestion();
+    });
+
+    // 테스트 인쇄: 반응식 칸을 비운 채(반응명만) 인쇄하고, 끝나면 원래대로
+    function printTestSheet() {
+      document.body.classList.add("print-test");
+      window.print();
+    }
+    window.addEventListener("afterprint", () => document.body.classList.remove("print-test"));
+
+    window.addEventListener("popstate", (e) => {
+      if (e.state && e.state.view === "result" && testEnded) {   // '앞으로' 버튼으로 다시 결과 화면
+        renderResults();
+        document.body.classList.add("view-result");
+      } else {
+        showTestView();
+      }
+    });
+
+    // ── 화학식 포맷 ──
+    function formatChemical(eq) {
+      return eq
+        .replace(/([A-Za-z\)])(\d+)([\+\-])(?![>])/g, (_, b, n, s) => b + "<sup>" + n + s + "</sup>")
+        .replace(/([A-Za-z\)])([\+\-])(?![>])/g,      (_, b, s)    => b + "<sup>" + s + "</sup>")
+        .replace(/(\))(\d+)/g,       (_, p, n) => p + "<sub>" + n + "</sub>")
+        .replace(/([A-Za-z])(\d+)/g, (_, e, n) => e + "<sub>" + n + "</sub>")
+        .replace(/->/g, " → ");
+    }
+
+    // 계수 지우기: 맨 앞, '+' 뒤, 화살표 뒤에 오는 숫자만 지운다. 앞의 '+ ' / '→ ' 띄어쓰기는 남긴다.
+    function removeCoefficients(eq) {
+      return eq
+        .replace(/(^|\+\s*|→\s*|->\s*)\d+(?=[A-Z(])/g, '$1')
+        .replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function updateDisplay(text) {
+      const el = document.getElementById("answer");
+      const divider = document.getElementById("divider");
+      el.classList.add("fade");
+      setTimeout(() => {
+        el.innerHTML = formatChemical(text || "");
+        el.classList.remove("fade");
+        divider.classList.toggle("visible", !!text);
+      }, 180);
+    }
+
+    function resetState() {
+      currentState = { showReactants:false, showProducts:false, showNoCoeff:false, showFull:false };
+    }
+
+    function toggleReactants() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showReactants");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text  = removeCoefficients(parts[0].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showReactants ? text : "");
+    }
+    function toggleProducts() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showProducts");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text  = removeCoefficients(parts[1].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showProducts ? text : "");
+    }
+    function toggleNoCoeff() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showNoCoeff");
+      const text = removeCoefficients(quizData[currentIndex].full);
+      updateDisplay(currentState.showNoCoeff ? text : "");
+    }
+    function toggleFull() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showFull");
+      updateDisplay(currentState.showFull ? quizData[currentIndex].full : "");
+    }
+    function resetOtherStates(activeKey) {
+      return {
+        showReactants: activeKey === "showReactants" ? !currentState.showReactants : false,
+        showProducts:  activeKey === "showProducts"  ? !currentState.showProducts  : false,
+        showNoCoeff:   activeKey === "showNoCoeff"   ? !currentState.showNoCoeff   : false,
+        showFull:      activeKey === "showFull"      ? !currentState.showFull      : false
+      };
+    }
+
+    // ════════════════════════════════════════
+    //  아날로그 스톱워치
+    // ════════════════════════════════════════
+    const canvas = document.getElementById("stopwatch");
+    const ctx    = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const CX = W / 2, CY = H / 2;
+    const R = W / 2 - 4;
+
+    // 테스트 전체 시간: 첫 문제에서 시작, '테스트 종료'에서 멈춤
+    let swStart   = 0;      // 시작 시각 (ms)
+    let swRunning = false;
+    let swFrozen  = 0;      // 멈췄을 때의 경과 시간 (ms)
+
+    function startStopwatch() { swStart = Date.now(); swRunning = true; }
+    function stopStopwatch()  { swFrozen = elapsedMs(); swRunning = false; }
+    function elapsedMs()      { return swRunning ? Date.now() - swStart : swFrozen; }
+
+    // ms → "MM:SS.T" (분:초.1/10초)
+    function formatTime(ms) {
+      const tenths = Math.floor(ms / 100);
+      const min = Math.floor(tenths / 600);
+      const sec = Math.floor(tenths / 10) % 60;
+      return pad2(min) + ":" + pad2(sec) + "." + (tenths % 10);
+    }
+
+    function drawStopwatch() {
+      const elapsed = elapsedMs() / 1000;              // 경과 초 (소수)
+      const sec     = elapsed % 60;                    // 0~60 루프
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 배경
+      ctx.beginPath();
+      ctx.arc(CX, CY, R, 0, Math.PI * 2);
+      ctx.fillStyle = "#1a2030";
+      ctx.fill();
+
+      // 외곽 링
+      ctx.beginPath();
+      ctx.arc(CX, CY, R, 0, Math.PI * 2);
+      ctx.strokeStyle = "#3a4555";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 눈금
+      for (let i = 0; i < 60; i++) {
+        const angle    = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const isMajor  = i % 5 === 0;
+        const outer    = R - 1;
+        const inner    = isMajor ? R - 12 : R - 7;
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        ctx.beginPath();
+        ctx.moveTo(CX + cos * inner, CY + sin * inner);
+        ctx.lineTo(CX + cos * outer, CY + sin * outer);
+        ctx.strokeStyle = isMajor ? "#aab4c4" : "#3a4858";
+        ctx.lineWidth   = isMajor ? 2 : 1;
+        ctx.stroke();
+      }
+
+      // 숫자 (0→60 / 15 / 30 / 45)
+      const labels = [
+        { t: "60", a: -Math.PI / 2 },
+        { t: "15", a: 0 },
+        { t: "30", a:  Math.PI / 2 },
+        { t: "45", a:  Math.PI },
+      ];
+      ctx.font = "bold 9px 'JetBrains Mono', monospace";
+      ctx.fillStyle   = "#8b949e";
+      ctx.textAlign   = "center";
+      ctx.textBaseline= "middle";
+      const nr = R - 20;
+      labels.forEach(({ t, a }) =>
+        ctx.fillText(t, CX + Math.cos(a) * nr, CY + Math.sin(a) * nr)
+      );
+
+      // 초침
+      const secAngle = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+      const secLen   = R - 16;
+      const tailLen  = 14;
+
+      // 침 그림자 효과
+      ctx.shadowColor = "rgba(255,107,53,0.4)";
+      ctx.shadowBlur  = 6;
+
+      ctx.beginPath();
+      ctx.moveTo(CX - Math.cos(secAngle) * tailLen, CY - Math.sin(secAngle) * tailLen);
+      ctx.lineTo(CX + Math.cos(secAngle) * secLen,  CY + Math.sin(secAngle) * secLen);
+      ctx.strokeStyle = "#ff6b35";
+      ctx.lineWidth   = 2;
+      ctx.lineCap     = "round";
+      ctx.stroke();
+
+      // 침 끝 원
+      ctx.beginPath();
+      ctx.arc(
+        CX + Math.cos(secAngle) * (secLen - 6),
+        CY + Math.sin(secAngle) * (secLen - 6),
+        3.5, 0, Math.PI * 2
+      );
+      ctx.fillStyle = "#ff6b35";
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+
+      // 중심 원 (겉)
+      ctx.beginPath();
+      ctx.arc(CX, CY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ff6b35";
+      ctx.fill();
+      // 중심 원 (속)
+      ctx.beginPath();
+      ctx.arc(CX, CY, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#0d1117";
+      ctx.fill();
+
+      // ── 디지털 표시 업데이트: 테스트 전체 경과 시간 "MM:SS.T" ──
+      document.getElementById("swDigital").textContent = formatTime(elapsedMs());
+
+      requestAnimationFrame(drawStopwatch);
+    }
+
+    // ── 툴바 높이에 맞춰 시계·컨텐츠 위치 동적 조정 ──
+    const toolbar       = document.querySelector('.toolbar');
+    const swBlock       = document.querySelector('.stopwatch-block');
+    const containerEl   = document.getElementById('container');
+
+    function adjustLayout() {
+      const tbH = toolbar.getBoundingClientRect().height;
+      // 시계 블록을 툴바 바로 아래로
+      swBlock.style.top = tbH + 'px';
+      // 시계 블록 높이도 측정해서 컨텐츠 padding 계산
+      // (시계 블록이 DOM에 있어야 높이 측정 가능 → rAF 한 프레임 뒤)
+      requestAnimationFrame(() => {
+        const swH = swBlock.getBoundingClientRect().height;
+        containerEl.style.paddingTop = (tbH + swH + 20) + 'px';
+      });
+    }
+
+    // 초기 실행 + 창 크기 변경 시마다 재계산
+    adjustLayout();
+    window.addEventListener('resize', adjustLayout);
+
+    drawStopwatch();
+  </script>
+</body>
+</html>

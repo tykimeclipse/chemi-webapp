@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>이온 암기 테스트</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #controls { margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+        #quiz-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        #quiz-table th, #quiz-table td { border: 1px solid #ddd; padding: 8px; }
+        #quiz-table th { background-color: #f2f2f2; }
+        
+        /* 이온식 열 (30% 너비, 중앙 정렬) */
+        .formula-col-header, .formula-col-data { 
+            width: 30%;
+            text-align: center;
+        }
+        /* 이온명 열 (70% 너비, 왼쪽 정렬) */
+        .name-col-header, .name-col-data { 
+            width: 70%;
+            text-align: left;
+        }
+        
+        /* 인쇄 시 스타일 (테이블만 표시) */
+        @media print {
+            body > *:not(#quiz-table-container):not(footer) { display: none; }
+            #quiz-table-container { display: block; width: 100%; }
+            #quiz-table { border: 2px solid black; }
+            #quiz-table th, #quiz-table td { border-color: black; }
+            #controls, .print-area { display: none !important; } /* 컨트롤 및 버튼 확실히 숨김 */
+        }
+        /* 위첨자/아래첨자 스타일 조정 */
+        sub, sup { font-size: 0.75em; }
+    </style>
+</head>
+<body>
+
+    <h1>이온 암기 테스트</h1>
+
+    <div id="controls">
+        <div id="file-upload-container">
+            <label for="csv-file">CSV 파일 업로드 (이온식,이온명):</label>
+            <input type="file" id="csv-file" accept=".csv">
+            <button onclick="loadAndDisplayTable('formula')">이온식 테스트 (이온명 비우기)</button>
+            <button onclick="loadAndDisplayTable('name')">이온명 테스트 (이온식 비우기)</button>
+        </div>
+        <p style="margin-top: 10px;">현재 모드: <strong id="current-mode-display">이온식 테스트</strong></p>
+    </div>
+
+    <div id="quiz-table-container">
+        </div>
+    
+    <div class="print-area" style="margin-top: 20px; text-align: center;">
+        <button onclick="window.print()" style="padding: 10px 20px;">화면 인쇄</button>
+    </div>
+
+    <script>
+        let ionData = []; // CSV 데이터를 저장할 전역 변수
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 이온식 문자열을 HTML 형식(sub/sup)으로 변환하는 최종 함수 (입력: 공백 포함, 출력: 공백 제거)
+        function formatIonFormula(formula) {
+            let formatted = formula.trim();
+
+            // 1. 아래 첨자 처리 (원자 수): 원소 기호나 ')' 뒤에 붙는 숫자
+            formatted = formatted.replace(/([A-Za-z\)]|^[A-Za-z])(\d+)/g, '$1<sub>$2</sub>');
+            
+            // 2. 이온 전하 처리 (위 첨자): 공백을 포함한 전하 부분을 찾고 공백 제거 후 <sup> 태그 적용
+            formatted = formatted.replace(/\s*(\d*[\+\-]+)/g, '<sup>$1</sup>');
+            
+            // 3. 잔여 괄호 제거
+            formatted = formatted.replace(/\(|\)/g, '');
+
+            return formatted;
+        }
+
+        function loadAndDisplayTable(mode) {
+            const fileInput = document.getElementById('csv-file');
+            const file = fileInput.files[0];
+            const tableContainer = document.getElementById('quiz-table-container');
+            const modeDisplay = document.getElementById('current-mode-display');
+
+            if (ionData.length === 0) {
+                if (!file) {
+                    alert('CSV 파일을 선택해 주세요.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const csvText = e.target.result;
+                    const rows = csvText.trim().split('\n');
+                    
+                    if (rows.length < 2) {
+                        alert('유효한 이온 데이터가 CSV 파일에 없습니다.');
+                        return;
+                    }
+                    
+                    // 첫 번째 행(헤더) 제외
+                    const header = rows[0].split(',');
+                    if (header.length !== 2) {
+                        alert('CSV 파일은 "이온식,이온명"의 2열 형식이어야 합니다.');
+                        return;
+                    }
+                    
+                    ionData = []; // 데이터 초기화
+                    for (let i = 1; i < rows.length; i++) {
+                        const columns = rows[i].split(',');
+                        if (columns.length === 2) {
+                            ionData.push({ formula: columns[0].trim(), name: columns[1].trim() });
+                        }
+                    }
+                    // 데이터 로드 후 테이블 표시 호출
+                    generateTable(mode, modeDisplay, tableContainer);
+                };
+
+                // 한글 인코딩 문제 방지를 위해 'euc-kr' 또는 'utf-8' 시도
+                reader.readAsText(file, 'euc-kr'); 
+            } else {
+                // 데이터가 이미 로드된 경우, 테이블만 재생성
+                generateTable(mode, modeDisplay, tableContainer);
+            }
+        }
+
+        function generateTable(mode, modeDisplay, tableContainer) {
+            if (ionData.length === 0) {
+                alert('테이블을 생성할 데이터가 없습니다. CSV 파일을 먼저 로드해 주세요.');
+                return;
+            }
+
+            // 데이터 무작위 섞기
+            let shuffledData = [...ionData]; // 원본 데이터는 보존하고 복사본을 사용
+            shuffleArray(shuffledData);
+            
+            let html = '<table id="quiz-table">';
+            
+            let col1Content = '';
+            let col2Content = '';
+            let header1 = '';
+            let header2 = '';
+
+            if (mode === 'formula') {
+                // 이온식 테스트 모드: 이온식 제시, 이온명 비우기
+                header1 = '이온식';
+                header2 = '이온명 (정답을 적으세요)';
+                modeDisplay.textContent = '이온식 테스트';
+
+                shuffledData.forEach(item => {
+                    const formattedFormula = formatIonFormula(item.formula);
+                    col1Content += `<td class="formula-col-data">${formattedFormula}</td>`; // 이온식 (제시)
+                    col2Content += `<td class="name-col-data"></td>`; // 이온명 (비우기)
+                    html += `<tr>${col1Content}${col2Content}</tr>`;
+                    col1Content = ''; // 초기화
+                    col2Content = ''; // 초기화
+                });
+
+            } else if (mode === 'name') {
+                // 이온명 테스트 모드: 이온명 제시, 이온식 비우기
+                header1 = '이온명';
+                header2 = '이온식 (정답을 적으세요)';
+                modeDisplay.textContent = '이온명 테스트';
+                
+                shuffledData.forEach(item => {
+                    col1Content += `<td class="name-col-data">${item.name}</td>`; // 이온명 (제시)
+                    col2Content += `<td class="formula-col-data"></td>`; // 이온식 (비우기)
+                    html += `<tr>${col1Content}${col2Content}</tr>`;
+                    col1Content = ''; // 초기화
+                    col2Content = ''; // 초기화
+                });
+            }
+
+            // 헤더 추가
+            let headerHtml = `<thead><tr><th class="${mode === 'formula' ? 'formula-col-header' : 'name-col-header'}">${header1}</th><th class="${mode === 'formula' ? 'name-col-header' : 'formula-col-header'}">${header2}</th></tr></thead>`;
+            
+            // 테이블 완성
+            html = headerHtml + '<tbody>' + html.substring('<tr>'.length); // 첫 <tr> 이전의 <tbody>를 제거하고 헤더를 추가
+            html += '</tbody></table>';
+
+            tableContainer.innerHTML = html;
+        }
+    </script>
+
+  <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+</body>
+</html>

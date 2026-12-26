@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>주요 화학반응식 리스트 by 태영샘</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  	<meta property="og:title" content="주요 화학반응식 리스트 | by 태영샘">
+	  <meta property="og:description" content="암기 해 보아요~">
+	  <meta property="og:image" content="https://nomadnow1.mycafe24.com/images/equation_list.png">
+	  <meta property="og:url" content="https://nomadnow1.mycafe24.com/print_equations.html">
+	  <meta property="og:type" content="website">
+  <style>
+    body {
+      font-family: "Noto Sans KR", Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #fff;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .table-wrap{
+      width: 100%;
+      overflow-x: auto;            /* ✅ 가로 스크롤 */
+     overflow-y: hidden;
+      -webkit-overflow-scrolling: touch; /* ✅ iOS에서 부드러운 스크롤 */
+}
+    table {
+      border-collapse: collapse;
+      width: max-content;
+      border-collapse: collapse;
+      margin: 0 auto;
+      font-size: 16px;
+    }
+
+    th, td {
+      border: 1px solid #999;
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #e0f2f1;
+      text-align: center;
+    }
+
+    td:first-child {
+      width: 45%;
+    }
+
+    .eq {
+      font-family: "Courier New", monospace;
+      white-space: nowrap;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+
+    @media print {
+      body { padding: 0; }
+      table { font-size: 13pt; }
+    }
+    footer {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 14px;
+  color: #555;
+}
+@media print {
+  footer {
+ /*   position: fixed; */
+    bottom: 10mm;
+  }
+}
+
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+  <h1>주요 화학반응식 리스트</h1>
+  <div class="desc">인쇄해서 반응식 부분을 가리고 암기해 봅시다!</div>
+<div class="table-wrap">
+  <table id="eqTable">
+    <thead>
+      <tr>
+        <th>반응 설명</th>
+        <th>화학 반응식</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+  <script>
+    const equations = [
+      { desc: "수소와 산소의 결합", eq: "2H2 + O2 -> 2H2O" },
+      { desc: "메테인의 연소", eq: "CH4 + 2O2 -> CO2 + 2H2O" },
+      { desc: "암모니아 합성", eq: "N2 + 3H2 -> 2NH3" },
+      { desc: "나트륨과 염소의 반응", eq: "2Na + Cl2 -> 2NaCl" },
+      { desc: "구리의 산화", eq: "2Cu + O2 -> 2CuO" },
+      { desc: "마그네슘의 산화", eq: "2Mg + O2 -> 2MgO" },
+      { desc: "산화철(II) 생성", eq: "2Fe + O2 -> 2FeO" },
+      { desc: "과산화수소의 분해", eq: "2H2O2 -> 2H2O + O2" },
+      { desc: "수소와 염소의 반응", eq: "H2 + Cl2 -> 2HCl" },
+      { desc: "탄산수소나트륨의 열분해", eq: "2NaHCO3 -> Na2CO3 + CO2 + H2O" },
+      { desc: "철과 황의 반응", eq: "Fe + S -> FeS" },
+      { desc: "마그네슘과 염산의 반응", eq: "Mg + 2HCl -> MgCl2 + H2" },
+      { desc: "탄산칼슘과 염산의 반응", eq: "CaCO3 + 2HCl -> CaCl2 + H2O + CO2" },
+      { desc: "염화나트륨과 질산은 반응", eq: "NaCl + AgNO3 -> AgCl + NaNO3" },
+      { desc: "일산화탄소의 산화", eq: "2CO + O2 -> 2CO2" },
+      { desc: "산화구리(II)와 일산화탄소의 반응", eq: "CuO + CO -> Cu + CO2" },   
+      { desc: "산화구리(II)와 탄소의 반응", eq: "2CuO + C -> 2Cu + CO2" },
+      { desc: "산화구리(II)와 수소의 반응", eq: "CuO + H2 -> Cu + H2O" },   
+      { desc: "탄산나트륨과 염화칼슘 반응", eq: "Na2CO3 + CaCl2 -> CaCO3 + 2NaCl" },
+      { desc: "마그네슘과 이산화탄소의 반응", eq: "2Mg + CO2 -> 2MgO + C" },
+      { desc: "광합성 반응", eq: "6CO2 + 6H2O -> C6H12O6 + 6O2" },
+      { desc: "아연과 구리이온의 반응", eq: "Zn + Cu2+ -> Zn2+ + Cu" },
+      { desc: "구리와 은이온의 반응", eq: "Cu + 2Ag+ -> Cu2+ + 2Ag" },
+      { desc: "탄소의 완전연소 반응", eq: "C + O2 -> CO2" },      
+      { desc: "탄소의 불완전연소 반응", eq: "2C + O2 -> 2CO" },      
+      { desc: "산화철(III)와 일산화탄소의 반응(철의 제련)", eq: "Fe2O3 + 3CO -> 2Fe + 3CO2" },      
+      { desc: "염산과 암모니아의 반응", eq: "HCl + NH3 -> NH4Cl" },
+      { desc: "염산과 수산화나트륨의 중화반응", eq: "HCl + NaOH -> H2O + NaCl" },
+      { desc: "산화칼슘과 물의 반응", eq: "CaO + H2O -> Ca(OH)2" },
+
+
+    ];
+
+    function formatSubscripts(eq) {
+  eq = eq.replace(/->/g, "→");
+
+  // 1️⃣ 이온 전하: 숫자(+/- 포함) → 위첨자
+  eq = eq.replace(/([A-Za-z])(\d*)([+-])/g, (_, el, num, sign) => {
+    return el + "<sup>" + (num ? num : "") + sign + "</sup>";
+  });
+
+  // 2️⃣ 괄호 뒤 숫자 → 아래첨자
+  eq = eq.replace(/(\))(\d+)/g, (_, p, n) => p + "<sub>" + n + "</sub>");
+
+  // 3️⃣ 원소 기호 뒤 숫자 → 아래첨자
+  eq = eq.replace(/([A-Za-z])(\d+)/g, (_, e, n) => e + "<sub>" + n + "</sub>");
+
+  return eq;
+}
+
+
+    const tbody = document.querySelector("#eqTable tbody");
+    equations.forEach(e => {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${e.desc}</td><td class="eq">${formatSubscripts(e.eq)}</td>`;
+      tbody.appendChild(row);
+    });
+  </script>
+<footer>바른과학 © brscience.kr</footer>
+</body>
+</html>

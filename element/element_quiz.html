@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>원소 기호 암기 테스트</title>
+  <style>
+    body {
+      font-family: "맑은 고딕", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 16px 40px;
+      line-height: 1.6;
+      background-color: #f7f7fb;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    fieldset {
+      border: none;
+      margin-bottom: 10px;
+      padding: 0;
+    }
+
+    .mode-label {
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .question-box {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 16px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: #eef4ff;
+    }
+
+    .question-prefix {
+      color: #555;
+      margin-right: 6px;
+    }
+
+    .question-main {
+      color: #1a3d8f;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background-color: #4a90e2;
+      color: #fff;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.1s ease;
+    }
+
+    button:hover {
+      background-color: #3576c8;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background-color: #777;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5d5d5d;
+    }
+
+    .result {
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .result.correct {
+      color: #0b8b3b;
+    }
+
+    .result.wrong {
+      color: #c02a2a;
+    }
+
+    .answer-line {
+      margin-top: 2px;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .stats {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: #999;
+    }
+
+    .element-list {
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    .element-list code {
+      font-size: 0.9rem;
+    }
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+  <h1>원소 기호 암기 테스트</h1>
+  <div class="subtitle">중.고등학교 과학용 주요 원소기호 연습</div>
+
+  <div class="card">
+    <fieldset>
+      <span class="mode-label">문제 유형</span>
+      <label>
+        <input type="radio" name="mode" value="symbol-to-name" checked>
+        기호 → 이름 쓰기
+      </label>
+      &nbsp;&nbsp;
+      <label>
+        <input type="radio" name="mode" value="name-to-symbol">
+        이름 → 기호 쓰기
+      </label>
+    </fieldset>
+
+    <div class="question-box">
+      <span class="question-prefix" id="question-prefix">원소 기호</span>
+      <span class="question-main" id="question-main">시작하려면 [다음 문제] 버튼을 누르세요.</span>
+    </div>
+
+    <input type="text" id="answer-input" placeholder="여기에 답을 입력하세요. (엔터로 채점 가능)">
+    <div class="btn-row">
+      <button id="check-btn">채점</button>
+      <button id="next-btn" class="btn-secondary">다음 문제</button>
+      <button id="show-answer-btn" class="btn-secondary">정답 보기</button>
+    </div>
+
+    <div id="result" class="result"></div>
+    <div id="answer-line" class="answer-line"></div>
+    <div id="stats" class="stats"></div>
+  </div>
+
+  <div class="card">
+    <strong>포함된 원소 목록</strong>
+    <p class="element-list">
+      H(수소), He(헬륨), Li(리튬), C(탄소), N(질소), O(산소), Na(나트륨), Mg(마그네슘),
+      Al(알루미늄), Si(규소), P(인), S(황), Cl(염소), K(칼륨), Ca(칼슘), Fe(철),
+      Cu(구리), Zn(아연), Ag(은), Au(금), Pb(납), B(붕소), F(플루오린/불소),
+      I(아이오딘/요오드), U(우라늄)
+    </p>
+  </div>
+
+  <div class="footer">
+    바른과학 © brscience.kr
+  </div>
+
+  <script>
+    // 주요 원소 데이터
+    const elements = [
+      { symbol: "H",  names: ["수소"] },
+      { symbol: "He", names: ["헬륨"] },
+      { symbol: "Li", names: ["리튬"] },
+      { symbol: "C",  names: ["탄소"] },
+      { symbol: "N",  names: ["질소"] },
+      { symbol: "O",  names: ["산소"] },
+      { symbol: "Na", names: ["나트륨"] },
+      { symbol: "Mg", names: ["마그네슘"] },
+      { symbol: "Al", names: ["알루미늄"] },
+      { symbol: "Si", names: ["규소"] },
+      { symbol: "P",  names: ["인"] },
+      { symbol: "S",  names: ["황"] },
+      { symbol: "Cl", names: ["염소"] },
+      { symbol: "K",  names: ["칼륨"] },
+      { symbol: "Ca", names: ["칼슘"] },
+      { symbol: "Fe", names: ["철"] },
+      { symbol: "Cu", names: ["구리"] },
+      { symbol: "Zn", names: ["아연"] },
+      { symbol: "Ag", names: ["은"] },
+      { symbol: "Au", names: ["금"] },
+      { symbol: "Pb", names: ["납"] },
+      { symbol: "B",  names: ["붕소"] },
+      // 동의어 허용
+      { symbol: "F",  names: ["플루오린", "불소"] },
+      { symbol: "I",  names: ["아이오딘", "요오드"] },
+      { symbol: "U",  names: ["우라늄"] }
+    ];
+
+    let currentElement = null;
+    let currentMode = "symbol-to-name";
+    let totalCount = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    const questionPrefixEl = document.getElementById("question-prefix");
+    const questionMainEl   = document.getElementById("question-main");
+    const answerInputEl    = document.getElementById("answer-input");
+    const resultEl         = document.getElementById("result");
+    const answerLineEl     = document.getElementById("answer-line");
+    const statsEl          = document.getElementById("stats");
+    const checkBtn         = document.getElementById("check-btn");
+    const nextBtn          = document.getElementById("next-btn");
+    const showAnswerBtn    = document.getElementById("show-answer-btn");
+
+    function pickRandomElement() {
+      const idx = Math.floor(Math.random() * elements.length);
+      return elements[idx];
+    }
+
+    function updateMode() {
+      const selected = document.querySelector('input[name="mode"]:checked');
+      currentMode = selected ? selected.value : "symbol-to-name";
+    }
+
+    function showNewQuestion() {
+      updateMode();
+      currentElement = pickRandomElement();
+      answered = false;
+      resultEl.textContent = "";
+      resultEl.className = "result";
+      answerLineEl.textContent = "";
+
+      if (currentMode === "symbol-to-name") {
+        questionPrefixEl.textContent = "원소 기호:";
+        questionMainEl.textContent = currentElement.symbol;
+        answerInputEl.placeholder = "해당 원소의 이름(한글)을 쓰세요.";
+      } else {
+        questionPrefixEl.textContent = "원소 이름:";
+        questionMainEl.textContent = currentElement.names[0];
+        answerInputEl.placeholder = "해당 원소의 기호를 쓰세요.";
+      }
+
+      answerInputEl.value = "";
+      answerInputEl.focus();
+    }
+
+    function normalizeKorean(str) {
+      // 공백 제거, 전각/반각 정리 정도만
+      return str.replace(/\s+/g, "").trim();
+    }
+
+    function checkAnswer() {
+      if (!currentElement) {
+        resultEl.textContent = "먼저 [다음 문제]를 눌러 문제를 출제하세요.";
+        resultEl.className = "result wrong";
+        return;
+      }
+
+      if (answered) {
+        return; // 이미 채점한 문제면 다시 세지 않음
+      }
+
+      const userInputRaw = answerInputEl.value.trim();
+      if (userInputRaw === "") {
+        resultEl.textContent = "답을 입력한 뒤 [채점]을 눌러 주세요.";
+        resultEl.className = "result wrong";
+        return;
+      }
+
+      totalCount++;
+
+      let isCorrect = false;
+
+      if (currentMode === "symbol-to-name") {
+        // 이름(한글) 맞추기 – 동의어 허용
+        const userNorm = normalizeKorean(userInputRaw);
+        for (const nm of currentElement.names) {
+          if (normalizeKorean(nm) === userNorm) {
+            isCorrect = true;
+            break;
+          }
+        }
+      } else {
+        // 기호 맞추기 – 대소문자 무시
+        const userSymbol = userInputRaw.toUpperCase();
+        const correctSymbol = currentElement.symbol.toUpperCase();
+        if (userSymbol === correctSymbol) {
+          isCorrect = true;
+        }
+      }
+
+      if (isCorrect) {
+        correctCount++;
+        resultEl.textContent = "정답입니다! 👍";
+        resultEl.className = "result correct";
+      } else {
+        resultEl.textContent = "틀렸습니다. 😅";
+        resultEl.className = "result wrong";
+      }
+
+      const nameDisplay = currentElement.names.join(" / ");
+      answerLineEl.textContent =
+        `정답: 기호 ${currentElement.symbol}, 이름 ${nameDisplay}`;
+
+      statsEl.textContent =
+        `맞힌 개수: ${correctCount} / ${totalCount} (정답률 ${(correctCount / totalCount * 100).toFixed(1)}%)`;
+
+      answered = true;
+    }
+
+    function showAnswerOnly() {
+      if (!currentElement) return;
+      const nameDisplay = currentElement.names.join(" / ");
+      answerLineEl.textContent =
+        `정답: 기호 ${currentElement.symbol}, 이름 ${nameDisplay}`;
+    }
+
+    // 이벤트 연결
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", showNewQuestion);
+    showAnswerBtn.addEventListener("click", showAnswerOnly);
+
+    // 엔터키로 채점
+    answerInputEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkAnswer();
+      }
+    });
+
+    // 모드 변경 시 바로 새 문제 출제
+    document.querySelectorAll('input[name="mode"]').forEach(r => {
+      r.addEventListener("change", showNewQuestion);
+    });
+
+    // 처음 로딩 시 자동으로 첫 문제는 출제하지 않고 안내 문구만 두었습니다.
+    // 필요하면 아래 주석을 해제하세요.
+    // showNewQuestion();
+  </script>
+</body>
+</html>

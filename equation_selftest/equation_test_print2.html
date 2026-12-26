@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>화학 반응식 암기 테스트</title>
+<style>
+button {
+  margin: 5px;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  background-color: #4CAF50;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+button:hover { background-color: #45a049; }
+
+body { font-family: Arial, sans-serif; padding: 20px; }
+#controls { margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+#quiz-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+#quiz-table th, #quiz-table td { border: 1px solid #ddd; padding: 8px; }
+#quiz-table th { background-color: #f2f2f2; }
+
+.prompt-col { width: 40%; text-align: center; }
+.answer-col { width: 60%; text-align: left; }
+
+@media print {
+  body > *:not(#quiz-table-container):not(footer):not(.br-header) { display: none; }
+  #quiz-table-container { display: block; width: 100%; }
+  #quiz-table { border: 2px solid black; }
+  #quiz-table th, #quiz-table td { border-color: black; }
+  #controls, .print-area { display: none !important; }
+/*  #quiz-table tr { page-break-inside: avoid; } */
+  #quiz-table thead { display: table-header-group; }
+  #quiz-table tfoot { display: table-footer-group; }
+
+  /* 페이지 분할 허용 + 행이 찢어지지 않게(브라우저 호환형) */
+  #quiz-table { page-break-inside: auto; }
+  #quiz-table tr { 
+    page-break-inside: auto;      /* 기존 avoid 대신 auto */
+    break-inside: avoid-page;     /* 최신 브라우저용 */
+  }
+  #quiz-table td, #quiz-table th {
+    break-inside: avoid-page;
+  }
+}
+
+sub {
+  font-size: 0.75em;
+  vertical-align: sub;
+  line-height: 0;
+}
+
+sup {
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 0;
+  margin-left: -0.15em;
+  position: relative;
+  top: -0.15em;
+  margin-left: -0.25em;
+  margin-right: 0.05em;
+  letter-spacing: -0.03em;
+}
+  /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+  .br-header {
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+<div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+
+<h1>화학 반응식 암기 테스트지 생성기</h1>
+
+<div id="controls">
+  <label for="csv-file">CSV 파일 업로드 </label>
+  <input type="file" id="csv-file" accept=".csv">
+  <button onclick="checkDataAndGenerate('reaction')">반응식 테스트</button>
+  <button onclick="checkDataAndGenerate('name')">반응명 테스트</button>
+  <p style="margin-top: 10px;">현재 모드: <strong id="current-mode-display">반응식 테스트</strong></p>
+</div>
+
+<div id="quiz-table-container"></div>
+
+<div class="print-area" style="margin-top: 20px; text-align: center;">
+  <button onclick="window.print()" style="padding: 10px 20px;">화면 인쇄</button>
+</div>
+
+<script>
+let reactionData = [];
+let headerNames = [];
+
+// 배열 셔플
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function formatReactionFormula(eq) {
+  let formatted = eq;
+
+  // 0. ⭐ 반응물 구분자 '+'를 임시 태그로 보호 (앞뒤 공백이 있는 경우만 해당) ⭐
+  formatted = formatted.replace(/\s+\+\s+/g, ' __PLUS_SEP__ ');
+
+  // ① 화살표, 평형, 반응물 구분자 정리 (이미 보호했으므로, 여기서 '+' 처리 로직은 제거)
+  formatted = formatted
+    .replace(/->/g, ' → ')
+    .replace(/=/g, ' ⇌ ')
+    // formatted = formatted.replace(/\s*\+\s*/g, ' + '); // 이 줄은 제거하거나, 0번 로직과 통합되어야 함.
+    // 0번에서 보호하지 않은 '+'만 처리하기 위해:
+    formatted = formatted.replace(/\s*\+\s*/g, ' + ');
+
+
+  // ② 아래첨자: 숫자 처리 (H2O -> H<sub>2</sub>O)
+  formatted = formatted.replace(/([A-Za-z\)])(\d+)/g, '$1<sub>$2</sub>');
+
+  // ③ 전하(이온) 처리
+  // 이온 전하는 일반적으로 '원소'/'분자'/'닫는 괄호'/'닫는 sub태그' 뒤에 공백이 거의 또는 전혀 없습니다.
+  // 띄어쓰기 형태와 공백 없는 형태를 모두 포함하는 정규식 하나로 통합합니다.
+  // 이 정규식은 '원소/분자 끝' 또는 '</sub>' 뒤에 전하가 오는 경우를 모두 잡습니다.
+  formatted = formatted.replace(/([A-Za-z0-9\)]|<\/sub>)\s*([0-9]*)([+-])(?!\S)/g, (m, base, num, sign) => {
+    return base + (num ? `<sup>${num}${sign}</sup>` : `<sup>${sign}</sup>`);
+  });
+
+  // ④ ⭐ 임시 태그를 다시 '+'로 복구 ⭐
+  formatted = formatted.replace(/ __PLUS_SEP__ /g, ' + ');
+
+  // ⑤ sup 태그 앞뒤 공백 제거 → 붙어서 출력되도록
+  formatted = formatted.replace(/\s*<sup>/g, '<sup>');
+  formatted = formatted.replace(/<\/sup>\s*/g, '</sup>');
+
+  return formatted;
+}
+
+
+
+// CSV 로드
+function loadCsvFile(callback) {
+  const fileInput = document.getElementById('csv-file');
+  const file = fileInput.files[0];
+  if (!file) {
+    alert('CSV 파일을 선택해 주세요.');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const csvText = e.target.result.trim();
+    const rows = csvText.split('\n');
+    if (rows.length < 2) {
+      alert('유효한 데이터가 없습니다.');
+      return;
+    }
+
+    const header = rows[0].split(',');
+    if (header.length !== 2) {
+      alert('CSV 파일은 "화학반응식,화학반응명" 두 열 형식이어야 합니다.');
+      return;
+    }
+
+    headerNames = [header[0].trim(), header[1].trim()];
+    reactionData = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const cols = rows[i].split(',');
+      if (cols.length === 2) {
+        reactionData.push({
+          equation: cols[0].trim(),
+          name: cols[1].trim()
+        });
+      }
+    }
+
+    if (reactionData.length === 0) {
+      alert('유효한 반응 데이터가 없습니다.');
+      return;
+    }
+
+    callback();
+  };
+
+  reader.readAsText(file, 'utf-8');
+}
+
+// 데이터 확인 후 테이블 생성
+function checkDataAndGenerate(mode) {
+  if (reactionData.length === 0) {
+    loadCsvFile(() => generateTable(mode));
+  } else {
+    generateTable(mode);
+  }
+}
+
+// 테이블 생성
+function generateTable(mode) {
+  const container = document.getElementById('quiz-table-container');
+  const modeDisplay = document.getElementById('current-mode-display');
+
+  if (reactionData.length === 0) {
+    alert('CSV 데이터를 먼저 업로드하세요.');
+    return;
+  }
+
+  let shuffled = [...reactionData];
+  shuffleArray(shuffled);
+
+  let html = '<table id="quiz-table">';
+  let col1Header = '';
+  let col2Header = '';
+  let body = '';
+  const emptyLabel = ' (정답을 적으세요)';
+
+  if (mode === 'reaction') {
+    modeDisplay.textContent = headerNames[0] + ' 테스트';
+    col1Header = `<th class="prompt-col">${headerNames[0]}</th>`;
+    col2Header = `<th class="answer-col">${headerNames[1] + emptyLabel}</th>`;
+
+    shuffled.forEach(item => {
+      const eq = formatReactionFormula(item.equation);
+      body += `<tr><td class="prompt-col">${eq}</td><td class="answer-col"></td></tr>`;
+    });
+  } else {
+    modeDisplay.textContent = headerNames[1] + ' 테스트';
+    col1Header = `<th class="prompt-col">${headerNames[1]}</th>`;
+    col2Header = `<th class="answer-col">${headerNames[0] + emptyLabel}</th>`;
+
+    shuffled.forEach(item => {
+      body += `<tr><td class="prompt-col">${item.name}</td><td class="answer-col"></td></tr>`;
+    });
+  }
+
+  html += `<thead><tr>${col1Header}${col2Header}</tr></thead>`;
+  html += `<tbody>${body}</tbody></table>`;
+  container.innerHTML = html;
+}
+</script>
+
+  <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+</body>
+</html>

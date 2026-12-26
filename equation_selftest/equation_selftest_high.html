@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:title" content="화학반응식(고등) 암기 테스트 | by 태영샘">
+  <meta property="og:description" content="셀프 테스트를 해 보아요~">
+  <meta property="og:image" content="https://nomadnow1.mycafe24.com/high/images/equation_selftest.png">
+  <meta property="og:url" content="https://nomadnow1.mycafe24.com/equation_selftest_high.html">
+  <meta property="og:type" content="website">
+
+  <title>화학반응식 암기테스트 by 태영샘</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 160px;
+      text-align: center;
+      background-color: #fff;
+    }
+    sub, sup {
+  font-size: 0.65em;
+  line-height: 0;
+}
+    #container {
+      padding: 140px 20px 150px;
+    }
+
+    #question {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    #answer {
+      font-size: 2rem;
+      color: #006600;
+      min-height: 60px;
+      font-family: 'Courier New', monospace;
+      white-space: pre-line;
+      line-height: 1.8;
+      word-break: keep-all;
+      padding: 0 10px;
+    }
+
+    .button-container {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 10px 20px;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+
+    button {
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background-color: #26a69a;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #00897b;
+    }
+
+    @media (max-width: 900px) {
+      #question, #answer {
+        font-size: 1.25rem;
+      }
+
+      button {
+        font-size: 0.95rem;
+        padding: 10px 14px;
+      }
+
+      .button-container {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+    @media (max-width: 600px) {
+      .button-container {
+        top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-direction: row;
+      }
+
+      .button-container button {
+        flex: 1 1 45%;
+        max-width: 45%;
+        min-width: 120px;
+        margin: 5px;
+      }
+
+      #container {
+        padding-top: 240px;
+      }
+    }
+    /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
+    .br-header {
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #888;
+    }
+    .br-header {
+      height: 20px;
+      margin: 0;
+      padding: 2px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
+
+  <div id="container">
+    <div id="question">"플레이" 또는 "랜덤"을 눌러 퀴즈를 시작하세요</div>
+    <div id="answer"></div>
+    <div id="footer" style="margin-top: 40px; font-size: 0.9rem; color: #888;">바른과학 © brscience.kr</div>
+  </div>
+
+  <div class="button-container">
+    <button onclick="nextQuestion()">플레이</button>
+    <button onclick="nextRandomQuestion()">랜덤</button>
+    <button onclick="toggleReactants()">반응물</button>
+    <button onclick="toggleProducts()">생성물</button>
+    <button onclick="toggleNoCoeff()">계수 없이 보기</button>
+    <button onclick="toggleFull()">계수 포함 보기</button>
+  </div>
+
+  <script>
+    const quizData = [
+      { description: "수소와 산소의 결합", full: "2H2 + O2 -> 2H2O" },
+      { description: "메테인의 연소", full: "CH4 + 2O2 -> CO2 + 2H2O" },
+      { description: "암모니아 합성", full: "N2 + 3H2 -> 2NH3" },
+      { description: "나트륨과 염소의 반응", full: "2Na + Cl2 -> 2NaCl" },
+      { description: "구리의 산화", full: "2Cu + O2 -> 2CuO" },
+      { description: "마그네슘의 산화", full: "2Mg + O2 -> 2MgO" },
+      { description: "산화철(II) 생성", full: "2Fe + O2 -> 2FeO" },
+      { description: "과산화수소의 분해", full: "2H2O2 -> 2H2O + O2" },
+      { description: "수소와 염소의 반응", full: "H2 + Cl2 -> 2HCl" },
+      { description: "탄산수소나트륨의 열분해", full: "2NaHCO3 -> Na2CO3 + CO2 + H2O" },
+      { description: "마그네슘과 염산의 반응", full: "Mg + 2HCl -> MgCl2 + H2" },
+      { description: "탄산칼슘과 염산의 반응", full: "CaCO3 + 2HCl -> CaCl2 + H2O + CO2" },
+      { description: "염화나트륨과 질산은 반응", full: "NaCl + AgNO3 -> AgCl + NaNO3" },
+      { description: "철과 황의 반응", full: "Fe + S -> FeS" },
+      { description: "일산화탄소의 산화", full: "2CO + O2 -> 2CO2" },
+      { description: "산화구리(II)와 일산화탄소의 반응", full: "CuO + CO -> Cu + CO2" },
+      { description: "산화구리(II)와 탄소의 반응", full: "2CuO + C -> 2Cu + CO2" },
+      { description: "산화구리(II)와 수소의 반응", full: "CuO + H2 -> Cu + H2O" },
+      { description: "탄산나트륨과 염화칼슘 반응", full: "Na2CO3 + CaCl2 -> CaCO3 + 2NaCl" },
+      { description: "마그네슘과 이산화탄소의 반응", full: "2Mg + CO2 -> 2MgO + C" },
+      { description: "광합성 반응", full: "6CO2 + 6H2O -> C6H12O6 + 6O2" },
+      { description: "아연과 구리이온의 반응", full: "Zn + Cu2+ -> Zn2+ + Cu" },
+      { description: "구리와 은이온의 반응", full: "Cu + 2Ag+ -> Cu2+ + 2Ag" },
+      { description: "탄소의 완전연소 반응", full: "C + O2 -> CO2" },
+      { description: "탄소의 불완전연소 반응", full: "2C + O2 -> 2CO" },
+      { description: "산화철(III)와 일산화탄소의 반응(철의 제련)", full: "Fe2O3 + 3CO -> 2Fe + 3CO2" },
+      { description: "염산과 암모니아의 반응", full: "HCl + NH3 -> NH4Cl" },
+      { description: "염산과 수산화나트륨의 중화반응", full: "HCl + NaOH -> H2O + NaCl" },
+      { description: "산화칼슘과 물의 반응", full: "CaO + H2O -> Ca(OH)2" },
+    ];
+
+    let currentIndex = -1;
+    let randomQueue = [];
+    let randomIndex = -1;
+    let currentState = {
+      showReactants: false,
+      showProducts: false,
+      showNoCoeff: false,
+      showFull: false
+    };
+
+    // ----------------------------------------------------------------
+    // [버그 1 수정] formatChemical()
+    //   처리 순서:
+    //   1) 이온 위첨자: Cu2+, Zn2+, Ag+, Fe3+, OH- 등
+    //      - "숫자+부호" 형태: Al3+  →  Al<sup>3+</sup>
+    //      - "부호만"  형태: Ag+   →  Ag<sup>+</sup>
+    //      단, -> 화살표의 > 를 위첨자로 오해하지 않도록 lookahead 처리
+    //   2) 괄호 뒤 아래첨자: (OH)2  →  (OH)<sub>2</sub>
+    //   3) 원소 뒤 아래첨자: H2, O2  →  H<sub>2</sub>, O<sub>2</sub>
+    //   4) -> 를 → 화살표로 교체 (가독성)
+    // ----------------------------------------------------------------
+    function formatChemical(equation) {
+      return equation
+        // 1-a. 숫자+부호 이온 위첨자: Cu2+, Fe3+, Zn2+
+        .replace(/([A-Za-z\)])(\d+)([\+\-])(?![\>])/g, (_, base, num, sign) =>
+          base + "<sup>" + num + sign + "</sup>"
+        )
+        // 1-b. 부호만 이온 위첨자: Ag+, Cl-, OH-  (숫자 없는 경우)
+        .replace(/([A-Za-z\)])([\+\-])(?![\>])/g, (_, base, sign) =>
+          base + "<sup>" + sign + "</sup>"
+        )
+        // 2. 괄호 뒤 아래첨자: (OH)2
+        .replace(/(\))(\d+)/g, (_, p, n) => p + "<sub>" + n + "</sub>")
+        // 3. 원소 뒤 아래첨자: H2, O2
+        .replace(/([A-Za-z])(\d+)/g, (_, e, n) => e + "<sub>" + n + "</sub>")
+        // 4. 화살표 교체
+        .replace(/->/g, " → ");
+    }
+
+    function removeCoefficients(equation) {
+      // 문자열 앞, + 뒤, -> 또는 → 뒤에 오는 계수(숫자) 제거
+      return equation
+        .replace(/(^|(?<=[\+])\s*|(?<=(?:->|→))\s*)\d+(?=[A-Z(])/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function updateDisplay(text) {
+      document.getElementById("answer").innerHTML = formatChemical(text || "");
+    }
+
+    function nextQuestion() {
+      currentIndex = (currentIndex + 1) % quizData.length;
+      resetState();
+      document.getElementById("question").innerText = quizData[currentIndex].description;
+      updateDisplay("");
+    }
+
+    function nextRandomQuestion() {
+      if (randomQueue.length === 0) {
+        randomQueue = [...Array(quizData.length).keys()].sort(() => Math.random() - 0.5);
+        randomIndex = 0;
+      } else {
+        randomIndex = (randomIndex + 1) % randomQueue.length;
+      }
+      currentIndex = randomQueue[randomIndex];
+      resetState();
+      document.getElementById("question").innerText = quizData[currentIndex].description;
+      updateDisplay("");
+    }
+
+    function resetState() {
+      currentState = {
+        showReactants: false,
+        showProducts: false,
+        showNoCoeff: false,
+        showFull: false
+      };
+    }
+
+    function toggleReactants() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showReactants");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text = removeCoefficients(parts[0].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showReactants ? text : "");
+    }
+
+    function toggleProducts() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showProducts");
+      const parts = quizData[currentIndex].full.split(/→|->/);
+      const text = removeCoefficients(parts[1].trim()).replace(/\+/g, ',');
+      updateDisplay(currentState.showProducts ? text : "");
+    }
+
+    function toggleNoCoeff() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showNoCoeff");
+      const text = removeCoefficients(quizData[currentIndex].full);
+      updateDisplay(currentState.showNoCoeff ? text : "");
+    }
+
+    // [버그 3 수정] 한 번 누르면 계수 포함 전체 반응식 표시, 한 번 더 누르면 숨김
+    function toggleFull() {
+      if (currentIndex === -1) return;
+      currentState = resetOtherStates("showFull");
+      updateDisplay(currentState.showFull ? quizData[currentIndex].full : "");
+    }
+
+    function resetOtherStates(activeKey) {
+      return {
+        showReactants: activeKey === "showReactants" ? !currentState.showReactants : false,
+        showProducts:  activeKey === "showProducts"  ? !currentState.showProducts  : false,
+        showNoCoeff:   activeKey === "showNoCoeff"   ? !currentState.showNoCoeff   : false,
+        showFull:      activeKey === "showFull"      ? !currentState.showFull      : false
+      };
+    }
+  </script>
+</body>
+</html>
