@@ -45,12 +45,18 @@
       const data = snapshot.val();
 
       const row = document.createElement('tr');
-      row.innerHTML = `
-        <td>${data.name}</td>
-        <td>${data.choice}</td>
-        <td>${data.shortAnswer}</td>
-        <td>${new Date(data.timestamp).toLocaleTimeString()}</td>
-      `;
+      const values = [
+        data.name,
+        data.choice,
+        data.shortAnswer,
+        new Date(data.timestamp).toLocaleTimeString()
+      ];
+      // 학생 입력값이 HTML로 해석되지 않도록 textContent로 넣는다
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
       table.appendChild(row);
     });
   </script>
