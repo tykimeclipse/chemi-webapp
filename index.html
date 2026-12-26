@@ -2,66 +2,56 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <title>퀴즈 제출</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화학 학습 메뉴</title>
   <style>
+    body {
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+      color: #222;
+      background: #fff;
+    }
     /* 머릿말: 좌측 상단 '바른과학', 우측 상단 'brscience.kr' */
     .br-header {
       display: flex;
       justify-content: space-between;
-      box-sizing: border-box;
-      width: 100%;
-      margin: 0 0 8px;
       font-size: 12px;
-      line-height: 1.4;
       color: #888;
     }
+    h1 { text-align: center; font-size: 1.6rem; margin: 24px 0 8px; }
+    h2 { font-size: 1.05rem; margin: 28px 0 8px; color: #1d4ed8; }
+    a.item {
+      display: block;
+      margin-bottom: 10px;
+      padding: 14px 16px;
+      border: 1px solid #d5dbe5;
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    a.item:hover, a.item:focus-visible { border-color: #1d4ed8; background: #f3f6fd; }
+    footer { margin-top: 32px; text-align: center; font-size: 0.875rem; color: #888; }
   </style>
 </head>
 <body>
   <div class="br-header"><span>바른과학</span><span>brscience.kr</span></div>
-  <h2>즉석 퀴즈</h2>
-  <form id="quizForm">
-    <label>
-      이름: <input type="text" id="name" required />
-    </label><br><br>
+  <h1>화학 학습 메뉴</h1>
 
-    <label>
-      객관식 보기 (예: A/B/C/D):
-      <input type="text" id="choice" required />
-    </label><br><br>
+  <h2>이온·화합물</h2>
+  <a class="item" href="ion_quiz/ion_quiz_standalone.html">이온·화합물 암기 테스트</a>
 
-    <label>
-      단답형 답변:
-      <input type="text" id="shortAnswer" required />
-    </label><br><br>
+  <h2>화학반응식</h2>
+  <a class="item" href="equation_selftest/equation_selftest_mid.html">암기 테스트 (중등)</a>
+  <a class="item" href="equation_selftest/equation_selftest_high.html">암기 테스트 (고등)</a>
+  <a class="item" href="equation_selftest/equation_test_print2.html">테스트지 만들기</a>
+  <a class="item" href="equation_selftest/print_equations.html">주요 화학반응식 목록</a>
 
-    <button type="submit">제출</button>
-  </form>
+  <h2>주기율표</h2>
+  <a class="item" href="periodic_table/periodic_table.html">주기율표 보기</a>
+  <a class="item" href="periodic_table/periodic_table_selftest2.html">주기율표 외우기 게임</a>
 
-  <script type="module">
-    import { db } from './firebase-config.js';
-    import { ref, push } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
-
-    const form = document.getElementById('quizForm');
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const name = document.getElementById('name').value;
-      const choice = document.getElementById('choice').value;
-      const shortAnswer = document.getElementById('shortAnswer').value;
-
-      push(ref(db, 'answers'), {
-        name,
-        choice,
-        shortAnswer,
-        timestamp: Date.now()
-      });
-
-      form.reset();
-      alert("제출되었습니다!");
-    });
-  </script>
-  <footer style="margin-top: 20px; text-align: center; font-size: 0.875rem;">바른과학 © brscience.kr</footer>
+  <footer>바른과학 © brscience.kr</footer>
 </body>
 </html>
