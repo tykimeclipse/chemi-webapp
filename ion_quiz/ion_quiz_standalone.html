@@ -298,6 +298,9 @@
         { formula: "Cu 2+", name: "구리(II) 이온" },
         { formula: "Fe 2+", name: "철(II) 이온" },
         { formula: "Ag +", name: "은 이온" },
+        { formula: "Pb 2+", name: "납 이온" },
+        { formula: "Ba 2+", name: "바륨 이온" },
+        { formula: "Zn 2+", name: "아연 이온" },
         { formula: "Cl -", name: "염화 이온" },
         { formula: "I -", name: "아이오딘화 이온" },
         { formula: "F -", name: "플루오린화 이온" },
@@ -327,6 +330,24 @@
         { formula: "AlCl3", name: "염화알루미늄" },
         { formula: "Na2CO3", name: "탄산나트륨" },
         { formula: "Al2O3", name: "산화알루미늄" },
+      ];
+
+      // 화합물2 (앙금 생성 반응의 이온 결합 물질)
+      // 염화나트륨, 염화칼슘, 탄산나트륨은 위 '화합물'에 있으므로 넣지 않음
+      const COMPOUNDS2 = [
+        { formula: "AgNO3", name: "질산은" },
+        { formula: "AgCl", name: "염화은" },
+        { formula: "NaNO3", name: "질산나트륨" },
+        { formula: "CaCO3", name: "탄산칼슘" },
+        { formula: "Na2SO4", name: "황산나트륨" },
+        { formula: "BaCl2", name: "염화바륨" },
+        { formula: "BaSO4", name: "황산바륨" },
+        { formula: "KI", name: "아이오딘화칼륨" },
+        { formula: "Pb(NO3)2", name: "질산납" },
+        { formula: "PbI2", name: "아이오딘화납" },
+        { formula: "KNO3", name: "질산칼륨" },
+        { formula: "MgCl2", name: "염화마그네슘" },
+        { formula: "ZnCl2", name: "염화아연" },
       ];
 
       // ===== 수식 포매터 =====
@@ -370,6 +391,16 @@
           label: { name: "화합물명", formula: "화합물식" },
           width: { name: 55, formula: 45 },
           pairsSelect: "pairs-compound",
+          pairs: 2,
+          order: [],
+        },
+        {
+          title: "화합물2",
+          items: COMPOUNDS2,
+          format: formatCompoundFormula,
+          label: { name: "화합물명", formula: "화합물식" },
+          width: { name: 55, formula: 45 },
+          pairsSelect: "pairs-compound", // 열 수는 '화합물' 선택을 함께 따른다
           pairs: 2,
           order: [],
         },
@@ -504,7 +535,7 @@
       const PX_PER_MM = 96 / 25.4;
       const PRINTABLE_H_MM = 297 - 2 * 12 - 4; // A4 높이 - 위아래 여백 - 안전 여유 4mm
       const ROW_MAX_MM = 13;
-      const ROW_MIN_MM = 8;
+      const ROW_MIN_MM = 7;
 
       function contentHeightMm(sheet) {
         const top =
